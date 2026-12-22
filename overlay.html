@@ -32,17 +32,17 @@
   #logoImg { position: absolute; background: url(logo.jpg) center/contain no-repeat; transition: all .4s ease; }
   #logoVid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: none; }
   #logoImg.hasvid { background: none !important; }
-  /* extra motion on the logo: slow breathing zoom + a light sweep */
-  #logoImg { animation: logoBreathe 7s ease-in-out infinite; overflow: hidden; }
-  @keyframes logoBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+  /* logo motion: mostly still, with a quick punchy flash every 6 seconds (no slow pulsing) */
+  #logoImg { animation: logoPunch 6s ease-out infinite; overflow: hidden; }
+  @keyframes logoPunch { 0%, 8%, 100% { transform: scale(1); } 3% { transform: scale(1.035); } }
   #logoFx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  #logoFx::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 22%; left: -40%;
-    background: linear-gradient(100deg, transparent, rgba(255,255,255,.08) 30%, rgba(255,255,255,.55) 50%, rgba(255,255,255,.08) 70%, transparent);
-    transform: skewX(-18deg); mix-blend-mode: screen; animation: logoSweep 5s ease-in-out infinite; }
-  @keyframes logoSweep { 0%, 55% { left: -40%; } 85%, 100% { left: 130%; } }
-  #logoFx::after { content: ""; position: absolute; inset: 0;
-    background: radial-gradient(circle at 50% 30%, rgba(74,163,255,.35), transparent 45%); mix-blend-mode: screen; animation: logoGlow 3.5s ease-in-out infinite; }
-  @keyframes logoGlow { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+  #logoFx::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 18%; left: -40%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.1) 30%, rgba(255,255,255,.7) 50%, rgba(255,255,255,.1) 70%, transparent);
+    transform: skewX(-18deg); mix-blend-mode: screen; animation: logoSweep 6s cubic-bezier(.6,0,.2,1) infinite; }
+  @keyframes logoSweep { 0% { left: -40%; } 12%, 100% { left: 130%; } }
+  #logoFx::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(120,190,255,.55), transparent 55%);
+    mix-blend-mode: screen; opacity: 0; animation: logoFlash 6s ease-out infinite; }
+  @keyframes logoFlash { 0% { opacity: 0; } 2% { opacity: 1; } 10%, 100% { opacity: 0; } }
   #logoImg.hasvid #logoVid { display: block; }
   #logoImg.full { left: 0; top: 0; width: 832px; height: 384px; background-size: cover; background-position: 50% 58%; }
   #logoImg.side { left: 340px; top: 52px; width: 480px; height: 258px; border-radius: 14px;
