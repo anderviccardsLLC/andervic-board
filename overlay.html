@@ -129,7 +129,36 @@
   .tile.chase { box-shadow: inset 0 0 0 2px var(--gold2), 0 0 10px 2px rgba(242,207,107,.8); animation: chase 1.4s ease-in-out infinite; z-index: 1; }
   .tile.chase.sold { animation: none; box-shadow: inset 0 0 0 1px #1c1c1c; }
   @keyframes chase { 50% { box-shadow: inset 0 0 0 2px #fff, 0 0 16px 4px rgba(242,207,107,1); } }
-  .tile.pop { animation: pop .5s ease-out; }
+  .tile.pop { animation: flipSold .9s cubic-bezier(.3,.7,.3,1); z-index: 3; }
+  @keyframes flipSold {
+    0% { transform: perspective(300px) rotateY(0) scale(1.25); box-shadow: 0 0 0 3px var(--gold2), 0 0 26px 8px rgba(242,207,107,1); filter: brightness(2.2) sepia(.6); }
+    60% { transform: perspective(300px) rotateY(330deg) scale(1.15); box-shadow: 0 0 0 2px var(--gold2), 0 0 18px 4px rgba(242,207,107,.8); }
+    100% { transform: perspective(300px) rotateY(360deg) scale(1); filter: none; } }
+  /* big SOLD moment over the board */
+  #soldPop { position: absolute; left: 50%; width: 700px; margin-left: -350px; height: 150px; z-index: 20; pointer-events: none; display: none; }
+  #soldPop.show { display: block; }
+  #soldPop .burst { position: absolute; left: 50%; top: 50%; width: 900px; height: 420px; margin: -210px 0 0 -450px;
+    background: radial-gradient(ellipse at center, rgba(242,207,107,.55), rgba(242,207,107,0) 60%); animation: burst 2.8s ease-out forwards; }
+  @keyframes burst { 0% { transform: scale(.2); opacity: 1; } 25% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.1); opacity: 0; } }
+  #soldPop .card { position: absolute; inset: 0; display: flex; align-items: center; gap: 18px; padding: 0 26px 0 16px; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(180deg, #1e2432 0%, #0b0e15 48%, #05070b 52%, #10141d 100%); box-shadow: 0 0 0 4px #d4a63a, 0 0 30px rgba(242,207,107,.8), 0 14px 40px rgba(0,0,0,.7);
+    animation: soldIn 2.8s cubic-bezier(.2,1.3,.4,1) forwards; }
+  @keyframes soldIn { 0% { transform: perspective(800px) rotateX(80deg) scale(.6); opacity: 0; } 14% { transform: perspective(800px) rotateX(0) scale(1); opacity: 1; }
+    82% { transform: scale(1); opacity: 1; } 100% { transform: scale(.92); opacity: 0; } }
+  #soldPop .card::after { content: ""; position: absolute; top: 0; bottom: 0; width: 120px; left: -160px; transform: skewX(-20deg);
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent); animation: soldShine 2.8s ease-in-out .35s forwards; }
+  @keyframes soldShine { 0% { left: -160px; } 35%, 100% { left: 820px; } }
+  #soldPop .team { flex: none; width: 118px; height: 118px; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative;
+    font: 44px/1 Anton, Impact, sans-serif; box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); }
+  #soldPop .team img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px rgba(255,255,255,.8)); }
+  #soldPop .txt { flex: 1; min-width: 0; }
+  #soldPop .k { font: 64px/0.9 Anton, Impact, sans-serif; letter-spacing: 3px; transform: skewX(-7deg);
+    background: linear-gradient(180deg, #fff6d0, var(--gold2) 50%, #c9962e); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 10px rgba(242,207,107,.7)); }
+  #soldPop .tn { font: 700 16px InterB, Arial, sans-serif; letter-spacing: 3px; color: #cfd8e6; text-transform: uppercase; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #soldPop .who { font: 40px/1.05 Anton, Impact, sans-serif; color: #fff; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px;
+    filter: drop-shadow(0 0 8px rgba(74,163,255,.7)); }
+  #soldPop .who:empty { display: none; }
   @keyframes pop { 0% { transform: scale(1.35); filter: brightness(2); } 100% { transform: scale(1); filter: none; } }
 
   .tile .who { position: absolute; left: 1px; right: 1px; bottom: 2px; text-align: center; font: 700 9px/1 InterB, Arial, sans-serif;
@@ -303,6 +332,7 @@
   <div id="ticker"><div id="tickTrack"></div><div class="gloss"></div><div class="fade"></div><div id="tickBadge"><i></i>LIVE</div><div class="metal t"></div><div class="metal b"></div></div>
   <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
   <div id="bottom"><div class="em">A<span>V</span></div><div class="nm">ANDERVIC <span>CARDS</span></div><div class="ct" id="bottomCt"></div></div>
+  <div id="soldPop"></div>
   <div id="wb"></div>
 </div>
 
@@ -332,7 +362,7 @@ const DEFAULT_STATE = {
   reelOn: false, reelSecs: 6
 };
 let state = load();
-let lastSold = new Set(state.sold);
+let lastSold = new Set(state.sold), lastNames = Object.assign({}, state.names || {}), lastLeague = state.league, soldTimer = null, soldShowing = null;
 
 function load() {
   try { return Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem("andervic_layout") || "{}")); }
@@ -524,6 +554,14 @@ function renderGrid() {
   const lg = custom ? "" : (state.extras || []).length ? state.league + " +" : state.league;
   document.getElementById("bottomCt").innerHTML = `${lg ? escapeHtml(lg) + " • " : ""}<b>${soldN} / ${n}</b> SOLD`;
   for (const c of [".c3", ".c4"]) document.querySelector(c).style.bottom = (state.bottomOn ? 90 : 14) + "px";
+  // SOLD moment: a newly sold team (or a buyer name that just arrived) gets a big card over the board
+  if (state.league === lastLeague) {
+    const fresh = list.filter(([ab]) => sold.has(ab) && !lastSold.has(ab));
+    const named = list.filter(([ab]) => sold.has(ab) && lastSold.has(ab) && names[ab] && !lastNames[ab]);
+    if (fresh.length && fresh.length <= 2) showSold(fresh[fresh.length - 1], names, true);
+    else if (named.length === 1) showSold(named[0], names, soldShowing !== named[0][0]);
+  }
+  lastNames = Object.assign({}, names); lastLeague = state.league;
   lastSold = sold;
   const left = n - list.filter(([ab]) => sold.has(ab)).length;
   const lv = document.getElementById("leftVal");
@@ -572,6 +610,24 @@ window.addEventListener("andervic_hits", (e) => {
   try { localStorage.setItem("andervic_hits", JSON.stringify(HITS)); } catch (_) {}
   renderReel(newest);
 });
+
+function showSold(entry, names, restart) {
+  const [ab, name, bg, fg, sh] = entry, el = document.getElementById("soldPop");
+  const grid = document.getElementById("grid");
+  el.style.top = Math.max(0, grid.offsetTop + grid.offsetHeight / 2 - 75) + "px";
+  if (!restart && soldShowing === ab) { const w = el.querySelector(".who"); if (w) w.textContent = names[ab] || ""; return; }
+  const custom = state.league === "CUSTOM", logo = !custom && LOGOS[`${state.league}/${ab}`];
+  el.innerHTML = `<div class="burst"></div><div class="card"><div class="team"></div><div class="txt"><div class="k">SOLD!</div><div class="tn"></div><div class="who"></div></div></div>`;
+  const t = el.querySelector(".team");
+  t.style.background = logo ? "radial-gradient(circle at 50% 45%, #f4f6fa 0%, #c9d2e0 70%, #8f9bb0 100%)" : (bg || "linear-gradient(180deg,#1d5fa8,#0c2f5c)");
+  t.style.color = fg || "#fff";
+  if (logo) { const im = new Image(); im.src = logo; t.appendChild(im); } else { t.textContent = custom ? "★" : (sh || ab); }
+  el.querySelector(".tn").textContent = custom ? name : name;
+  el.querySelector(".who").textContent = names[ab] || "";
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  soldShowing = ab; clearTimeout(soldTimer);
+  soldTimer = setTimeout(() => { el.classList.remove("show"); soldShowing = null; }, 2900);
+}
 
 let tickAnim = null;
 function renderTicker() {
