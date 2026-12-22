@@ -32,17 +32,31 @@
   #logoImg { position: absolute; background: url(logo.jpg) center/contain no-repeat; transition: all .4s ease; }
   #logoVid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: none; }
   #logoImg.hasvid { background: none !important; }
-  /* logo motion: mostly still, with a quick punchy flash every 6 seconds (no slow pulsing) */
-  #logoImg { animation: logoPunch 6s ease-out infinite; overflow: hidden; }
-  @keyframes logoPunch { 0%, 8%, 100% { transform: scale(1); } 3% { transform: scale(1.035); } }
+  /* 3D logo: the word ANDERVICARDS is lifted off the picture as thick 3D letters that snap between two angles */
+  #logoImg.d3 { background: url(logo_bg.jpg) 50% 58% / cover no-repeat !important; }
+  #logoImg.side.d3 { background-position: center !important; }
+  #logoImg.d3 #logoVid { display: none !important; }
+  #logo3d { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 58%; pointer-events: none; display: none; }
+  #logoImg.d3 #logo3d { display: block; }
+  #logo3d .stk { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; animation: swing3d 8s infinite; }
+  #logo3d .stk i { position: absolute; inset: 0; background: url(logo_text.png) no-repeat; background-size: cover; }
+  #logoImg.full #logo3d .stk i { background-position: 50% 58%; }
+  #logoImg.side #logo3d .stk i { background-position: center; }
+  #logo3d .stk i.face { filter: drop-shadow(0 0 10px rgba(74,163,255,.55)); }
+  @keyframes swing3d {
+    0%   { transform: rotateY(-12deg) rotateX(9deg); animation-timing-function: cubic-bezier(.3,1.6,.5,1); }
+    40%  { transform: rotateY(-12deg) rotateX(9deg); animation-timing-function: cubic-bezier(.3,1.6,.5,1); }
+    47%  { transform: rotateY(12deg) rotateX(7deg); }
+    90%  { transform: rotateY(12deg) rotateX(7deg); animation-timing-function: cubic-bezier(.3,1.6,.5,1); }
+    97%, 100% { transform: rotateY(-12deg) rotateX(9deg); } }
   #logoFx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #logoFx::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 18%; left: -40%;
-    background: linear-gradient(100deg, transparent, rgba(255,255,255,.1) 30%, rgba(255,255,255,.7) 50%, rgba(255,255,255,.1) 70%, transparent);
-    transform: skewX(-18deg); mix-blend-mode: screen; animation: logoSweep 6s cubic-bezier(.6,0,.2,1) infinite; }
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.1) 30%, rgba(255,255,255,.6) 50%, rgba(255,255,255,.1) 70%, transparent);
+    transform: skewX(-18deg); mix-blend-mode: screen; animation: logoSweep 4s cubic-bezier(.6,0,.2,1) 3.2s infinite; }
   @keyframes logoSweep { 0% { left: -40%; } 12%, 100% { left: 130%; } }
-  #logoFx::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(120,190,255,.55), transparent 55%);
-    mix-blend-mode: screen; opacity: 0; animation: logoFlash 6s ease-out infinite; }
-  @keyframes logoFlash { 0% { opacity: 0; } 2% { opacity: 1; } 10%, 100% { opacity: 0; } }
+  #logoFx::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 58%, rgba(120,190,255,.5), transparent 55%);
+    mix-blend-mode: screen; opacity: 0; animation: logoFlash 4s ease-out 3.2s infinite; }
+  @keyframes logoFlash { 0% { opacity: 0; } 3% { opacity: 1; } 14%, 100% { opacity: 0; } }
   #logoImg.hasvid #logoVid { display: block; }
   #logoImg.full { left: 0; top: 0; width: 832px; height: 384px; background-size: cover; background-position: 50% 58%; }
   #logoImg.side { left: 340px; top: 52px; width: 480px; height: 258px; border-radius: 14px;
@@ -214,7 +228,7 @@
 <body>
 <div id="root">
   <div id="header">
-    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logoFx"></div></div></div>
+    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="logoFx"></div></div></div>
     <div id="hdrBlur"></div>
     <div id="hdrImg"></div>
     <div id="camFrame"></div>
@@ -274,6 +288,20 @@ function load() {
 }
 function save() { try { localStorage.setItem("andervic_layout", JSON.stringify(state)); } catch (e) {} }
 
+// 3D letters: build the stacked layers (back ones darker = the sides of the letters)
+(function () {
+  const stk = document.querySelector("#logo3d .stk"), N = 16;
+  for (let k = N; k >= 0; k--) {
+    const l = document.createElement("i");
+    if (k === 0) l.className = "face";
+    else { const d = k / N; l.style.transform = `translateZ(${-k * 1.6}px)`; l.style.filter = `brightness(${0.55 - d * 0.4}) saturate(1.4) hue-rotate(${k ? 8 : 0}deg)`; }
+    stk.appendChild(l);
+  }
+  const t = new Image();
+  t.onload = () => document.getElementById("logoImg").classList.add("d3");
+  t.src = "logo_text.png";
+})();
+
 // 3D logo video: use logo.webm if it is in the folder, otherwise the logo picture
 (function () {
   const v = document.getElementById("logoVid"), box = document.getElementById("logoImg");
@@ -330,7 +358,8 @@ function renderHeader() {
   document.getElementById("header").classList.toggle("cam", mode === "cam");
   document.getElementById("camFrame").style.height = (Math.max(150, Math.min(440, parseInt(state.headerH, 10) || 440)) - 56) + "px";
   const lb = document.getElementById("logoImg"), hv = lb.classList.contains("hasvid");
-  lb.className = (state.logoMode === "side" ? "side" : "full") + (hv ? " hasvid" : "");
+  const d3 = lb.classList.contains("d3");
+  lb.className = (state.logoMode === "side" ? "side" : "full") + (hv ? " hasvid" : "") + (d3 ? " d3" : "");
   document.getElementById("camGuide").style.display = state.guides ? "flex" : "none";
   document.getElementById("tag").textContent = state.tag || "BREAK";
   const t = document.getElementById("title");
