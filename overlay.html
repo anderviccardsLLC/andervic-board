@@ -75,6 +75,44 @@
     background: linear-gradient(180deg, #1d5fa8, var(--navy)); border-left: 3px solid var(--gold); min-width: 92px; }
   #bar .left .l { font: 700 11px InterB, Arial, sans-serif; letter-spacing: 3px; color: var(--cream); }
   #bar .left .v { font: 28px/1 Anton, Impact, sans-serif; color: #fff; }
+  /* ---- break bar motion ---- */
+  #bar { overflow: hidden; }
+  #bar::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(115deg, rgba(74,163,255,.07) 0 14px, transparent 14px 28px); background-size: 200% 100%; animation: barDrift 3s linear infinite; }
+  @keyframes barDrift { to { background-position: -61px 0; } }
+  #bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 160px; left: -200px; pointer-events: none; z-index: 3;
+    background: linear-gradient(100deg, transparent, rgba(242,207,107,.18) 40%, rgba(255,255,255,.55) 50%, rgba(242,207,107,.18) 60%, transparent);
+    transform: skewX(-20deg); animation: barStreak 5s cubic-bezier(.5,0,.3,1) infinite; }
+  @keyframes barStreak { 0%, 60% { left: -200px; } 100% { left: 900px; } }
+  #bar .tag { position: relative; z-index: 1; padding: 0 22px 0 16px; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    background: linear-gradient(110deg, #b8862a, var(--gold2) 35%, #fff1bf 50%, var(--gold2) 65%, #b8862a); background-size: 250% 100%; animation: tagShine 4s ease-in-out infinite; }
+  @keyframes tagShine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+  #bar .title { position: relative; z-index: 1; }
+  #title { transform: skewX(-7deg); text-shadow: 0 0 12px rgba(74,163,255,.55), 0 2px 0 #000; }
+  #title.in { animation: titleIn .55s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes titleIn { 0% { opacity: 0; transform: translateX(60px) skewX(-7deg); } 100% { opacity: 1; transform: translateX(0) skewX(-7deg); } }
+  #bar .left { position: relative; z-index: 1; }
+  #bar .left .v.bump { animation: numBump .6s ease-out; }
+  /* ---- broadcast-style finish: metal edges, gloss, angled shapes ---- */
+  #bar { border: 0 !important; background: linear-gradient(180deg, #1e2432 0%, #0b0e15 48%, #05070b 52%, #10141d 100%) !important;
+    box-shadow: 0 6px 18px rgba(0,0,0,.6); }
+  #bar > .tag, #bar > .title, #bar > .left { margin: 4px 0; }
+  #bar .metal { position: absolute; left: 0; right: 0; height: 4px; z-index: 4; pointer-events: none;
+    background: linear-gradient(90deg, #7a5a1c, #f7dc8a 18%, #b8862a 35%, #fff2c4 50%, #b8862a 65%, #f7dc8a 82%, #7a5a1c);
+    box-shadow: 0 0 8px rgba(242,207,107,.55); }
+  #bar .metal.t { top: 0; } #bar .metal.b { bottom: 0; }
+  #bar .gloss { position: absolute; left: 0; right: 0; top: 4px; height: 45%; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0)); }
+  #bar .tag { color: #2a1c02; text-shadow: 0 1px 0 rgba(255,255,255,.55), 0 -1px 0 rgba(0,0,0,.25); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+  #title { background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, #b9c7dc 55%, #eef3fa 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: none; filter: drop-shadow(0 0 8px rgba(74,163,255,.5)) drop-shadow(0 2px 0 rgba(0,0,0,.9)); }
+  #bar .left { border-left: 0 !important; padding-left: 26px !important; clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(180deg, #3d8be6 0%, #1d5fa8 48%, #0c3a73 52%, #0f4c92 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  #bar .left::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 16px;
+    background: linear-gradient(180deg, #f7dc8a, #b8862a 50%, #f7dc8a); clip-path: polygon(14px 0, 16px 0, 2px 100%, 0 100%); }
+  #bar .left .v { text-shadow: 0 2px 0 rgba(0,0,0,.5), 0 0 10px rgba(255,255,255,.35); }
+  @keyframes numBump { 0% { transform: scale(1.6); color: var(--gold2); text-shadow: 0 0 14px var(--gold2); } 100% { transform: scale(1); } }
 
   /* ---------- team grid ---------- */
   #grid { position: absolute; left: 0; top: 440px; width: 832px; height: 126px; box-sizing: border-box; padding: 7px 12px;
@@ -118,6 +156,26 @@
   .ti { font: 26px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: 1.5px; padding: 0 22px; text-transform: uppercase; }
   .ti b { font-weight: normal; color: var(--gold2); }
   .sep { color: var(--gold); font-size: 16px; }
+  /* ---- ticker: broadcast finish ---- */
+  #ticker { border: 0 !important; height: 52px !important; background: linear-gradient(180deg, #2a64ad 0%, #0f3a70 46%, #071f40 54%, #0c2f5c 100%) !important;
+    box-shadow: 0 6px 18px rgba(0,0,0,.6), inset 0 0 18px rgba(0,0,0,.5); }
+  #ticker .metal { position: absolute; left: 0; right: 0; height: 3px; z-index: 4;
+    background: linear-gradient(90deg, #7a5a1c, #f7dc8a 18%, #b8862a 35%, #fff2c4 50%, #b8862a 65%, #f7dc8a 82%, #7a5a1c); box-shadow: 0 0 8px rgba(242,207,107,.55); }
+  #ticker .metal.t { top: 0; } #ticker .metal.b { bottom: 0; }
+  #ticker .gloss { position: absolute; left: 0; right: 0; top: 3px; height: 44%; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0)); }
+  #ticker .fade { position: absolute; top: 0; bottom: 0; right: 0; width: 70px; z-index: 2; pointer-events: none; background: linear-gradient(90deg, rgba(7,31,64,0), rgba(7,31,64,.95)); }
+  #tickTrack { left: 150px; }
+  .ti { font-size: 28px !important; background: linear-gradient(180deg, #fff 0%, #fff 48%, #c9d6ea 56%, #f2f6fc 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,.7)); transform: skewX(-6deg); }
+  .ti b { background: linear-gradient(180deg, #fff6d0, var(--gold2) 50%, #c9962e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sep { font-size: 18px !important; color: var(--gold2) !important; text-shadow: 0 0 8px rgba(242,207,107,.9); }
+  #tickBadge { position: absolute; left: 0; top: 3px; bottom: 3px; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 0 26px 0 14px;
+    background: linear-gradient(180deg, #121620, #05070b); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    font: 26px/1 Anton, Impact, sans-serif; letter-spacing: 2px; color: #fff; }
+  #tickBadge::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 16px; background: linear-gradient(180deg, #f7dc8a, #b8862a 50%, #f7dc8a);
+    clip-path: polygon(14px 0, 16px 0, 2px 100%, 0 100%); }
+  #tickBadge i { width: 12px; height: 12px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 10px #ff3b30; animation: livePulse 1.2s ease-in-out infinite; }
+  @keyframes livePulse { 50% { opacity: .35; box-shadow: 0 0 2px #ff3b30; } }
 
   /* board note ("MAKE OFFERS") */
   #note { position: absolute; left: 0; width: 832px; height: 84px; display: none; align-items: center; justify-content: center; overflow: hidden;
@@ -233,6 +291,7 @@
       <div class="strip"><i></i>ANDERVIC <span>CARDS</span><i></i></div></div></div>
     <div id="camGuide">FACE CAM<br>GOES HERE</div>
     <div id="bar">
+      <div class="metal t"></div><div class="metal b"></div><div class="gloss"></div>
       <div class="tag" id="tag">BREAK</div>
       <div class="title"><div id="title"></div></div>
       <div class="left"><div class="l" id="leftLabel">TEAMS LEFT</div><div class="v" id="leftVal">32</div></div>
@@ -241,7 +300,7 @@
   <div id="grid"></div>
   <div id="info"><div class="side" id="infoL"></div><div class="mid"><div class="v" id="infoV">0</div><div class="l">LEFT</div></div><div class="side" id="infoR"></div></div>
   <div id="note"><div id="noteText"></div></div>
-  <div id="ticker"><div id="tickTrack"></div></div>
+  <div id="ticker"><div id="tickTrack"></div><div class="gloss"></div><div class="fade"></div><div id="tickBadge"><i></i>LIVE</div><div class="metal t"></div><div class="metal b"></div></div>
   <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
   <div id="bottom"><div class="em">A<span>V</span></div><div class="nm">ANDERVIC <span>CARDS</span></div><div class="ct" id="bottomCt"></div></div>
   <div id="wb"></div>
@@ -361,6 +420,7 @@ function renderHeader() {
   document.getElementById("camGuide").style.display = state.guides ? "flex" : "none";
   document.getElementById("tag").textContent = state.tag || "BREAK";
   const t = document.getElementById("title");
+  if (t.textContent !== (state.title || "")) { t.classList.remove("in"); void t.offsetWidth; t.classList.add("in"); }
   t.textContent = state.title || "";
   shrinkToFit(t, 30, 16);
 }
@@ -466,7 +526,9 @@ function renderGrid() {
   for (const c of [".c3", ".c4"]) document.querySelector(c).style.bottom = (state.bottomOn ? 90 : 14) + "px";
   lastSold = sold;
   const left = n - list.filter(([ab]) => sold.has(ab)).length;
-  document.getElementById("leftVal").textContent = left;
+  const lv = document.getElementById("leftVal");
+  if (lv.textContent !== String(left)) { lv.classList.remove("bump"); void lv.offsetWidth; lv.classList.add("bump"); }
+  lv.textContent = left;
   document.getElementById("leftLabel").textContent = (custom || (state.extras || []).length) ? "SPOTS LEFT" : "TEAMS LEFT";
 }
 
