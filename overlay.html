@@ -36,19 +36,15 @@
   #logoImg.d3 { background: url(logo_bg.jpg) 50% 58% / cover no-repeat !important; }
   #logoImg.side.d3 { background-position: center !important; }
   #logoImg.d3 #logoVid { display: none !important; }
-  #logo3d { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 58%; pointer-events: none; display: none; }
+  #logo3d { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 50% 58%; pointer-events: none; display: none; }
   #logoImg.d3 #logo3d { display: block; }
-  #logo3d .stk { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; animation: swing3d 8s infinite; }
+  #logo3d .stk { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; animation: swing3d 14s linear infinite; }
   #logo3d .stk i { position: absolute; inset: 0; background: url(logo_text.png) no-repeat; background-size: cover; }
   #logoImg.full #logo3d .stk i { background-position: 50% 58%; }
   #logoImg.side #logo3d .stk i { background-position: center; }
   #logo3d .stk i.face { filter: drop-shadow(0 0 10px rgba(74,163,255,.55)); }
-  @keyframes swing3d {
-    0%   { transform: rotateY(-12deg) rotateX(9deg); animation-timing-function: cubic-bezier(.3,1.6,.5,1); }
-    40%  { transform: rotateY(-12deg) rotateX(9deg); animation-timing-function: cubic-bezier(.3,1.6,.5,1); }
-    47%  { transform: rotateY(12deg) rotateX(7deg); }
-    90%  { transform: rotateY(12deg) rotateX(7deg); animation-timing-function: cubic-bezier(.3,1.6,.5,1); }
-    97%, 100% { transform: rotateY(-12deg) rotateX(9deg); } }
+  @keyframes swing3d { from { transform: rotateX(8deg) rotateY(0deg); } to { transform: rotateX(8deg) rotateY(360deg); } }
+  #logo3d .stk i.face, #logo3d .stk i.back { backface-visibility: hidden; }
   #logoFx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #logoFx::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 18%; left: -40%;
     background: linear-gradient(100deg, transparent, rgba(255,255,255,.1) 30%, rgba(255,255,255,.6) 50%, rgba(255,255,255,.1) 70%, transparent);
@@ -297,6 +293,11 @@ function save() { try { localStorage.setItem("andervic_layout", JSON.stringify(s
     else { const d = k / N; l.style.transform = `translateZ(${-k * 1.6}px)`; l.style.filter = `brightness(${0.55 - d * 0.4}) saturate(1.4) hue-rotate(${k ? 8 : 0}deg)`; }
     stk.appendChild(l);
   }
+  // back of the letters: readable (not mirrored) when the word turns around
+  const back = document.createElement("i"); back.className = "back";
+  back.style.transform = `rotateY(180deg) translateZ(${N * 1.6 + 0.5}px)`;
+  back.style.filter = "drop-shadow(0 0 10px rgba(74,163,255,.55))";
+  stk.appendChild(back);
   const t = new Image();
   t.onload = () => document.getElementById("logoImg").classList.add("d3");
   t.src = "logo_text.png";
