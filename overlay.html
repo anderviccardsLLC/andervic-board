@@ -48,7 +48,7 @@
   #tagline .st { color: #f2cf6b; font-size: .8em; margin: 0 .55em; text-shadow: 0 2px 0 #8f6a1f, 0 0 8px rgba(242,207,107,.8); vertical-align: .08em; }
   /* nameplate: a solid gold-edged plate the spinning name sits on, so nothing looks hollow behind it */
   #plate { position: absolute; display: none; z-index: 0; pointer-events: none; }
-  #logoImg.d3 #plate { display: block; }
+  #logoImg.d3 #plate { display: none; }
   #plate .pl { position: absolute; inset: 0; clip-path: polygon(3% 0, 97% 0, 100% 50%, 97% 100%, 3% 100%, 0 50%);
     background: linear-gradient(90deg, #7a5a1c, #f7dc8a 15%, #b8862a 32%, #fff2c4 50%, #b8862a 68%, #f7dc8a 85%, #7a5a1c); }
   #plate .in { position: absolute; inset: 4px 3px; clip-path: polygon(3% 0, 97% 0, 100% 50%, 97% 100%, 3% 100%, 0 50%);
@@ -346,7 +346,7 @@
 <body>
 <div id="root">
   <div id="header">
-    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="plate"><div class="glow"></div><div class="pl"></div><div class="in"></div></div><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div></div></div>
+    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div></div></div>
     <div id="hdrBlur"></div>
     <div id="hdrImg"></div>
     <div id="camFrame"></div>
@@ -486,9 +486,7 @@ function placeTagline() {
   tg.style.letterSpacing = Math.max(0, (target - natural) / letters) + "px";
   tg.style.left = (ox + 660 * sc - tg.scrollWidth / 2) + "px";
   tg.style.top = (oy + 612 * sc) + "px";
-  // plate behind the word: source picture rows 340-558, columns 30-1290
-  const pl = document.getElementById("plate");
-  Object.assign(pl.style, { left: (ox + 30 * sc) + "px", top: (oy + 340 * sc) + "px", width: (1260 * sc) + "px", height: (218 * sc) + "px" });
+
 }
 function renderHeader() {
   sizeHeader();
