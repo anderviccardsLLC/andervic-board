@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Andervic Cards – Stream Layout</title>
+<!--
+  OBS: Browser Source → Local file → this file. Width 832, Height 1480 (your canvas size).
+  Controlled from control.html (open it in Chrome). Remembers the last setup on its own.
+-->
+<style>
+  @font-face { font-family: Anton; src: url(fonts/anton.woff2); }
+  @font-face { font-family: InterB; font-weight: 700; src: url(fonts/inter-700.woff2); }
+  :root { --gold: #d4a63a; --gold2: #f2cf6b; --blue: #4aa3ff; --navy: #0c2f5c; --cream: #f3ead8; }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+  #root { position: absolute; left: 0; top: 0; width: 832px; height: 1480px; transform-origin: 0 0; }
+
+  /* ---------- header ---------- */
+  #header { position: absolute; left: 0; top: 0; width: 832px; height: 440px; overflow: hidden; background: #05070c; }
+  #hdrImg { position: absolute; inset: 0; background-size: contain; background-position: center; background-repeat: no-repeat; }
+  #hdrBlur { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(22px) brightness(.45) saturate(1.2); display: none; }
+  #header.cam { background: transparent; }
+  #header.cam #hdrDefault, #header.cam #hdrImg, #header.cam #hdrBlur, #header.cam #hdrShade { display: none !important; }
+  #camFrame { position: absolute; left: 0; top: 0; width: 832px; box-sizing: border-box; border: 4px solid var(--gold); border-bottom: 0; display: none;
+    box-shadow: inset 0 0 0 2px rgba(74,163,255,.5), inset 0 0 24px rgba(74,163,255,.35); }
+  #header.cam #camFrame { display: block; }
+  #hdrDefault { position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(29,95,168,.35), transparent 60%),
+      linear-gradient(115deg, transparent 0 46%, rgba(74,163,255,.18) 46% 47%, transparent 47% 52%, rgba(212,166,58,.25) 52% 52.6%, transparent 52.6%),
+      linear-gradient(115deg, transparent 0 62%, rgba(74,163,255,.12) 62% 64%, transparent 64%),
+      radial-gradient(ellipse at 75% 40%, #123a6b 0%, #071a33 45%, #03060c 80%); }
+  #logoImg { position: absolute; background: url(logo.jpg) center/contain no-repeat; transition: all .4s ease; }
+  #logoVid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: none; }
+  #logoImg.hasvid { background: none !important; }
+  #logoImg.hasvid #logoVid { display: block; }
+  #logoImg.full { left: 0; top: 0; width: 832px; height: 384px; background-size: cover; background-position: 50% 58%; }
+  #logoImg.side { left: 340px; top: 52px; width: 480px; height: 258px; border-radius: 14px;
+    box-shadow: 0 0 0 2px rgba(212,166,58,.6), 0 10px 30px rgba(0,0,0,.6); background-size: cover; }
+  #hdrDefault .av { position: absolute; right: -30px; top: -40px; font: 420px/1 Anton, Impact, sans-serif; color: rgba(74,163,255,.07); letter-spacing: -10px; }
+  #hdrDefault .brand { position: absolute; right: 36px; top: 96px; text-align: right; }
+  #hdrDefault .brand .k { font: 700 18px InterB, Arial, sans-serif; letter-spacing: 8px; color: var(--blue); }
+  #hdrDefault .brand .n { font: 92px/0.95 Anton, Impact, sans-serif; color: #fff; letter-spacing: 1px; }
+  #hdrDefault .brand .n span { color: var(--blue); }
+  #hdrDefault .brand .t { margin-top: 10px; font: 700 18px InterB, Arial, sans-serif; letter-spacing: 6px; color: var(--gold2); }
+  #hdrShade { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.75)); }
+  #camGuide { position: absolute; left: 40px; top: 40px; width: 320px; height: 344px; border: 3px dashed var(--gold2); border-radius: 18px;
+    display: none; align-items: center; justify-content: center; text-align: center; color: var(--gold2); font: 700 18px InterB, Arial, sans-serif; letter-spacing: 3px; background: rgba(0,0,0,.25); }
+
+  /* break bar */
+  #bar { position: absolute; left: 0; right: 0; top: 384px; height: 56px; display: flex; align-items: stretch;
+    background: linear-gradient(180deg, #121217, #040406); border-top: 3px solid var(--gold); border-bottom: 3px solid var(--gold); box-sizing: border-box; }
+  #bar .tag { flex: none; display: flex; align-items: center; padding: 0 14px; background: var(--gold); color: #111; font: 24px Anton, Impact, sans-serif; letter-spacing: 2px; }
+  #bar .title { flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 14px; overflow: hidden; }
+  #title { font: 30px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: 1px; white-space: nowrap; text-transform: uppercase; }
+  #title em { font-style: normal; color: var(--gold2); }
+  #bar .left { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 14px;
+    background: linear-gradient(180deg, #1d5fa8, var(--navy)); border-left: 3px solid var(--gold); min-width: 92px; }
+  #bar .left .l { font: 700 11px InterB, Arial, sans-serif; letter-spacing: 3px; color: var(--cream); }
+  #bar .left .v { font: 28px/1 Anton, Impact, sans-serif; color: #fff; }
+
+  /* ---------- team grid ---------- */
+  #grid { position: absolute; left: 0; top: 440px; width: 832px; height: 126px; box-sizing: border-box; padding: 7px 12px;
+    background: linear-gradient(180deg, #0a0d14, #05070b); display: grid; gap: 5px; }
+  .tile { position: relative; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), inset 0 -10px 16px rgba(0,0,0,.25); transition: background .35s, transform .35s; }
+  .tile .ab { font: 20px/1 Anton, Impact, sans-serif; letter-spacing: .5px; text-align: center; padding: 0 2px; }
+  .tile img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain;
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px rgba(255,255,255,.85)); }
+  .tile.haslogo { background: radial-gradient(circle at 50% 45%, #f4f6fa 0%, #c9d2e0 70%, #8f9bb0 100%) !important; }
+  .tile.sold { background: #040404 !important; box-shadow: inset 0 0 0 1px #1c1c1c; }
+  .tile.sold .ab { color: #2a2a2a !important; }
+  .tile.sold img { opacity: .12; filter: grayscale(1); }
+  .tile.chase { box-shadow: inset 0 0 0 2px var(--gold2), 0 0 10px 2px rgba(242,207,107,.8); animation: chase 1.4s ease-in-out infinite; z-index: 1; }
+  .tile.chase.sold { animation: none; box-shadow: inset 0 0 0 1px #1c1c1c; }
+  @keyframes chase { 50% { box-shadow: inset 0 0 0 2px #fff, 0 0 16px 4px rgba(242,207,107,1); } }
+  .tile.pop { animation: pop .5s ease-out; }
+  @keyframes pop { 0% { transform: scale(1.35); filter: brightness(2); } 100% { transform: scale(1); filter: none; } }
+
+  .tile .who { position: absolute; left: 1px; right: 1px; bottom: 2px; text-align: center; font: 700 9px/1 InterB, Arial, sans-serif;
+    color: var(--gold2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile.sold.named .ab { transform: translateY(-5px); }
+
+  /* list view */
+  #grid.list { display: grid; grid-auto-flow: column; gap: 4px 8px; padding: 8px 12px; }
+  .row { display: flex; align-items: center; gap: 7px; min-width: 0; border-radius: 6px; padding: 0 6px 0 0;
+    background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); overflow: hidden; }
+  .row .chip { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; min-width: 42px; padding: 0 4px;
+    font: 16px/1 Anton, Impact, sans-serif; letter-spacing: .5px; box-shadow: inset -2px 0 0 rgba(0,0,0,.3); white-space: nowrap; }
+  .row .nm { flex: 1; min-width: 0; font: 700 13px/1 InterB, Arial, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.open .nm { color: rgba(255,255,255,.35); letter-spacing: 3px; font-size: 12px; }
+  .row.sold { background: linear-gradient(90deg, rgba(212,166,58,.22), rgba(212,166,58,.06)); box-shadow: inset 0 0 0 1px rgba(242,207,107,.45); }
+  .row.sold .nm { color: #fff; }
+  .row.chase { box-shadow: inset 0 0 0 2px var(--gold2), 0 0 10px rgba(242,207,107,.7); }
+  .row.pop { animation: pop .5s ease-out; }
+
+  /* ---------- ticker ---------- */
+  #ticker { position: absolute; left: 0; top: 566px; width: 832px; height: 48px; overflow: hidden;
+    background: linear-gradient(90deg, #071a33, #0c2f5c 50%, #071a33); border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); box-sizing: border-box; }
+  #tickTrack { position: absolute; top: 0; height: 100%; display: flex; align-items: center; white-space: nowrap; will-change: transform; }
+  .ti { font: 26px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: 1.5px; padding: 0 22px; text-transform: uppercase; }
+  .ti b { font-weight: normal; color: var(--gold2); }
+  .sep { color: var(--gold); font-size: 16px; }
+
+  /* board note ("MAKE OFFERS") */
+  #note { position: absolute; left: 0; width: 832px; height: 84px; display: none; align-items: center; justify-content: center; overflow: hidden;
+    background: repeating-linear-gradient(135deg, #0a0c10 0 18px, #10141b 18px 36px); border-bottom: 3px solid var(--gold); box-sizing: border-box; }
+  #note.on { display: flex; animation: noteIn .45s ease-out; }
+  #noteText { font: 60px/1 Anton, Impact, sans-serif; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; padding: 0 20px;
+    background: linear-gradient(180deg, #fff3c4, var(--gold2) 45%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 10px rgba(242,207,107,.55)); animation: notePulse 2.2s ease-in-out infinite; }
+  #note.red #noteText { background-image: linear-gradient(180deg, #ffd0d0, #ff5a4e 50%, #c4231a); filter: drop-shadow(0 0 10px rgba(255,90,78,.6)); }
+  #note.blue #noteText { background-image: linear-gradient(180deg, #e2f1ff, #7cc0ff 50%, #2b7fe0); filter: drop-shadow(0 0 10px rgba(74,163,255,.6)); }
+  @keyframes notePulse { 50% { transform: scale(1.04); } }
+  @keyframes noteIn { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+
+
+  /* ---------- sold style: gold X over the logo ---------- */
+  .tile.xs.sold { background: linear-gradient(180deg, #1a1d24, #0b0d12) !important; box-shadow: inset 0 0 0 1px rgba(242,207,107,.35); }
+  .tile.xs.sold.haslogo { background: radial-gradient(circle at 50% 45%, #5d6472 0%, #3a404c 70%, #262a33 100%) !important; }
+  .tile.xs.sold img { opacity: .55; filter: grayscale(.35); }
+  .tile.xs.sold .ab { color: rgba(255,255,255,.6) !important; }
+  .tile .x { position: absolute; inset: 0; pointer-events: none; }
+  .tile .x svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 4px rgba(242,207,107,.9)); }
+  .tile.xs.sold.named img, .tile.xs.sold.named .x { bottom: 14px; height: auto; }
+  .tile.xs.sold.named img { height: calc(100% - 18px); }
+  .tile.xs .who { bottom: 0; left: 0; right: 0; padding: 2px 1px 3px; background: rgba(0,0,0,.82); z-index: 2; }
+
+  /* ---------- info strip ---------- */
+  #info { position: absolute; left: 0; width: 832px; height: 64px; display: none; box-sizing: border-box;
+    background: linear-gradient(180deg, #0d1017, #05070b); border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); }
+  #info.on { display: flex; }
+  #info .side { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px;
+    font: 30px/1 Anton, Impact, sans-serif; letter-spacing: 1.5px; color: #fff; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+  #info .mid { flex: none; width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #1d5fa8, var(--navy)); border-left: 3px solid var(--gold); border-right: 3px solid var(--gold); }
+  #info .mid .v { font: 38px/1 Anton, Impact, sans-serif; color: var(--gold2); text-shadow: 0 0 10px rgba(242,207,107,.6); }
+  #info .mid .l { font: 700 11px InterB, Arial, sans-serif; letter-spacing: 4px; color: #fff; margin-top: 1px; }
+
+  /* ---------- bottom bar ---------- */
+  #bottom { position: absolute; left: 0; bottom: 0; width: 832px; height: 76px; display: none; align-items: center; gap: 14px; padding: 0 20px; box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(5,7,12,.92), #020306); border-top: 3px solid var(--gold); box-shadow: 0 -6px 24px rgba(74,163,255,.25); }
+  #bottom.on { display: flex; }
+  #bottom .em { flex: none; width: 52px; height: 52px; border-radius: 10px; background: linear-gradient(160deg, #1d5fa8, #071a33); border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center; font: 28px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: -1px; }
+  #bottom .em span { color: var(--gold2); }
+  #bottom .nm { font: 40px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: 1.5px; white-space: nowrap; }
+  #bottom .nm span { color: var(--blue); }
+  #bottom .ct { margin-left: auto; font: 26px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: 1.5px; white-space: nowrap; }
+  #bottom .ct b { font-weight: normal; color: var(--gold2); }
+
+  /* ---------- hit reel (inside the header) ---------- */
+  #reel { position: absolute; left: 0; top: 0; width: 832px; display: none; overflow: hidden; }
+  #reel.on { display: block; }
+  #reel .bgdim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(4,8,16,.55), rgba(2,4,8,.9)); }
+  #reel .panel { position: absolute; left: 22px; right: 22px; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(10,16,28,.94), rgba(3,5,10,.96)); border: 2px solid var(--gold);
+    box-shadow: 0 0 0 4px rgba(74,163,255,.25), 0 0 34px rgba(74,163,255,.35), inset 0 0 40px rgba(29,95,168,.25); }
+  #reel .chev { position: absolute; top: 0; bottom: 0; width: 30px; background: repeating-linear-gradient(-60deg, var(--blue) 0 6px, transparent 6px 14px); opacity: .55; }
+  #reel .chev.l { left: 0; } #reel .chev.r { right: 0; transform: scaleX(-1); }
+  #reel .lefts { position: absolute; left: 40px; top: 0; bottom: 30px; width: 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #reel .stars { color: var(--gold2); font-size: 20px; letter-spacing: 10px; }
+  #reel .ttl { font: 64px/0.9 Anton, Impact, sans-serif; color: #fff; text-align: center; transform: skewX(-8deg); text-shadow: 0 0 14px rgba(74,163,255,.7); }
+  #reel .ttl span { color: var(--blue); }
+  #reel .dots { display: flex; gap: 5px; margin-top: 10px; }
+  #reel .dots i { width: 16px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.25); }
+  #reel .dots i.on { background: var(--gold2); box-shadow: 0 0 6px var(--gold2); }
+  #reel .cardbox { position: absolute; top: 12px; bottom: 42px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; }
+  #reel .cardbox img { height: 100%; border-radius: 8px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue), 0 0 26px rgba(74,163,255,.8); transition: opacity .35s, transform .35s; }
+  #reel .cardbox img.out { opacity: 0; transform: scale(.85) rotateY(60deg); }
+  #reel .rights { position: absolute; right: 40px; top: 0; bottom: 30px; width: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #reel .lg { font: 700 15px InterB, Arial, sans-serif; letter-spacing: 6px; color: var(--gold2); }
+  #reel .pl { font: 44px/0.95 Anton, Impact, sans-serif; color: #fff; text-transform: uppercase; margin: 6px 0; transform: skewX(-8deg); }
+  #reel .tm { font: 700 15px InterB, Arial, sans-serif; letter-spacing: 3px; color: #cfd8e6; text-transform: uppercase; }
+  #reel .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(90deg, #071a33, #0c2f5c 50%, #071a33); border-top: 2px solid var(--gold); font: 22px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: 3px; }
+  #reel .strip span { color: var(--blue); }
+  #reel .strip i { width: 70px; height: 10px; background: repeating-linear-gradient(-60deg, var(--gold2) 0 4px, transparent 4px 9px); }
+
+  /* table-cam frame corners */
+  .corner { position: absolute; width: 46px; height: 46px; border-color: var(--gold); border-style: solid; opacity: .9; }
+  .c1 { left: 14px; top: 628px; border-width: 4px 0 0 4px; border-radius: 10px 0 0 0; }
+  .c2 { right: 14px; top: 628px; border-width: 4px 4px 0 0; border-radius: 0 10px 0 0; }
+  .c3 { left: 14px; bottom: 14px; border-width: 0 0 4px 4px; border-radius: 0 0 0 10px; }
+  .c4 { right: 14px; bottom: 14px; border-width: 0 4px 4px 0; border-radius: 0 0 10px 0; }
+
+  /* ---------- welcome back banner ---------- */
+  #wb { position: absolute; left: 50%; top: 650px; transform: translateX(-50%); }
+  .card { display: flex; align-items: stretch; min-width: 480px; max-width: 780px;
+    background: linear-gradient(180deg, #121216 0%, #050507 100%); border: 2px solid var(--gold); border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 24px rgba(74,163,255,.25); overflow: hidden;
+    opacity: 0; transform: translateY(-24px) scale(.97); transition: opacity .45s ease, transform .45s cubic-bezier(.2,.9,.3,1.2); }
+  .card.show { opacity: 1; transform: none; } .card.hide { opacity: 0; transition-duration: .35s; }
+  .badge { width: 92px; flex: none; background: linear-gradient(160deg, #1d5fa8, #0c2f5c); display: flex; align-items: center; justify-content: center;
+    font: 38px Anton, Impact, sans-serif; color: #fff; border-right: 3px solid var(--gold); }
+  .wbody { padding: 14px 26px 16px 22px; }
+  .kicker { font: 700 15px InterB, Arial, sans-serif; letter-spacing: 5px; color: var(--blue); }
+  .headline { font: 44px/1.1 Anton, Impact, sans-serif; color: #fff; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 620px; }
+  .rule { height: 3px; width: 70px; background: var(--gold); margin: 6px 0 8px; border-radius: 2px; }
+  .subline { font: 700 21px InterB, Arial, sans-serif; color: var(--cream); }
+  .subline:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="header">
+    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video></div></div>
+    <div id="hdrBlur"></div>
+    <div id="hdrImg"></div>
+    <div id="camFrame"></div>
+    <div id="hdrShade"></div>
+    <div id="reel"><div class="bgdim"></div><div class="panel"><div class="chev l"></div><div class="chev r"></div>
+      <div class="lefts"><div class="stars">★★★</div><div class="ttl">HIT<br><span>REEL</span></div><div class="dots"></div></div>
+      <div class="cardbox"><img alt=""></div>
+      <div class="rights"><div class="lg"></div><div class="pl"></div><div class="tm"></div></div>
+      <div class="strip"><i></i>ANDERVIC <span>CARDS</span><i></i></div></div></div>
+    <div id="camGuide">FACE CAM<br>GOES HERE</div>
+    <div id="bar">
+      <div class="tag" id="tag">BREAK</div>
+      <div class="title"><div id="title"></div></div>
+      <div class="left"><div class="l" id="leftLabel">TEAMS LEFT</div><div class="v" id="leftVal">32</div></div>
+    </div>
+  </div>
+  <div id="grid"></div>
+  <div id="info"><div class="side" id="infoL"></div><div class="mid"><div class="v" id="infoV">0</div><div class="l">LEFT</div></div><div class="side" id="infoR"></div></div>
+  <div id="note"><div id="noteText"></div></div>
+  <div id="ticker"><div id="tickTrack"></div></div>
+  <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+  <div id="bottom"><div class="em">A<span>V</span></div><div class="nm">ANDERVIC <span>CARDS</span></div><div class="ct" id="bottomCt"></div></div>
+  <div id="wb"></div>
+</div>
+
+<script src="teams.js"></script>
+<script>
+let LOGOS = {};
+try { LOGOS = JSON.parse(localStorage.getItem("andervic_logos") || "{}"); } catch (_) {}
+const DEFAULT_STATE = {
+  league: "NFL",
+  custom: [],
+  sold: [],
+  chase: [],
+  title: "2026 Topps Chrome Football",
+  tag: "BREAK",
+  bg: null,
+  logoMode: "full",
+  headerH: 440,
+  extras: [],
+  ticker: ["Follow us @Anderviccards", "Pick your team • Pre-bids live", "Every card ships"],
+  guides: false,
+  corners: true,
+  view: "grid",
+  names: {},
+  soldStyle: "x",
+  infoOn: false, infoL: "", infoR: "",
+  bottomOn: false,
+  reelOn: false, reelSecs: 6
+};
+let state = load();
+let lastSold = new Set(state.sold);
+
+function load() {
+  try { return Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem("andervic_layout") || "{}")); }
+  catch (e) { return Object.assign({}, DEFAULT_STATE); }
+}
+function save() { try { localStorage.setItem("andervic_layout", JSON.stringify(state)); } catch (e) {} }
+
+// 3D logo video: use logo.webm if it is in the folder, otherwise the logo picture
+(function () {
+  const v = document.getElementById("logoVid"), box = document.getElementById("logoImg");
+  v.addEventListener("loadeddata", () => { box.classList.add("hasvid"); v.play().catch(() => {}); });
+  v.addEventListener("error", () => box.classList.remove("hasvid"));
+})();
+
+// Fit 832 x 1480 design to whatever size the source is
+function fit() {
+  const s = Math.min(window.innerWidth / 832, window.innerHeight / 1480) || 1;
+  document.getElementById("root").style.transform = `scale(${s})`;
+}
+window.addEventListener("resize", fit); fit();
+
+function spots() {
+  if (state.league === "CUSTOM") return state.custom.map((n) => [n, n, null, null]);
+  const base = (window.ANDERVIC_TEAMS[state.league] || []).map((t) => [t[0], t[1], t[2], t[3], t[0]]);
+  return base.concat((state.extras || []).map((l) => window.ANDERVIC_EXTRA(l)));
+}
+
+function shrinkToFit(el, maxPx, minPx) {
+  let px = maxPx; el.style.fontSize = px + "px";
+  while (el.scrollWidth > el.parentElement.clientWidth - 4 && px > minPx) { px -= 1; el.style.fontSize = px + "px"; }
+}
+
+function sizeHeader() {
+  const H = Math.max(150, Math.min(440, parseInt(state.headerH, 10) || 440));
+  const logoH = H - 56;
+  document.getElementById("header").style.height = H + "px";
+  document.getElementById("bar").style.top = logoH + "px";
+  document.getElementById("grid").style.top = H + "px";
+  const lb = document.getElementById("logoImg");
+  if (state.logoMode === "side") {
+    const h = Math.min(258, logoH - 24), w = Math.round(h * 1.86);
+    Object.assign(lb.style, { left: (832 - w - 12) + "px", top: Math.round((logoH - h) / 2) + "px", width: w + "px", height: h + "px" });
+  } else {
+    Object.assign(lb.style, { left: "0px", top: "0px", width: "832px", height: logoH + "px" });
+  }
+  const cg = document.getElementById("camGuide");
+  cg.style.top = Math.min(40, Math.round(logoH * 0.08)) + "px";
+  cg.style.height = Math.max(80, logoH - 2 * Math.min(40, Math.round(logoH * 0.08))) + "px";
+  cg.style.width = Math.round(parseInt(cg.style.height, 10) * 0.93) + "px";
+  return H;
+}
+
+function hdrMode() { return state.headerMode || (state.reelOn ? "reel" : state.bg ? "art" : "logo"); }
+function renderHeader() {
+  sizeHeader();
+  const mode = hdrMode(), art = mode === "art" && state.bg;
+  const img = document.getElementById("hdrImg"), blur = document.getElementById("hdrBlur");
+  img.style.backgroundImage = art ? `url(${state.bg})` : "none";
+  blur.style.backgroundImage = art ? `url(${state.bg})` : "none"; blur.style.display = art ? "block" : "none";
+  document.getElementById("hdrDefault").style.display = art ? "none" : "block";
+  document.getElementById("header").classList.toggle("cam", mode === "cam");
+  document.getElementById("camFrame").style.height = (Math.max(150, Math.min(440, parseInt(state.headerH, 10) || 440)) - 56) + "px";
+  const lb = document.getElementById("logoImg"), hv = lb.classList.contains("hasvid");
+  lb.className = (state.logoMode === "side" ? "side" : "full") + (hv ? " hasvid" : "");
+  document.getElementById("camGuide").style.display = state.guides ? "flex" : "none";
+  document.getElementById("tag").textContent = state.tag || "BREAK";
+  const t = document.getElementById("title");
+  t.textContent = state.title || "";
+  shrinkToFit(t, 30, 16);
+}
+
+function renderGrid() {
+  const list = spots();
+  const grid = document.getElementById("grid");
+  const n = list.length;
+  const sold = new Set(state.sold), chase = new Set(state.chase);
+  const names = state.names || {};
+  const custom = state.league === "CUSTOM";
+  grid.innerHTML = "";
+  let gridH;
+  if (state.view === "list") {
+    grid.className = "list";
+    const longest = Math.max(0, ...list.map(([ab, name, , , sh]) => (custom ? name : (sh || ab)).length));
+    let cols = custom ? (longest > 12 ? 2 : 3) : 5;
+    if (n > cols * 8) cols++;
+    const rows = Math.max(1, Math.ceil(n / cols));
+    const rowH = rows <= 6 ? 24 : rows <= 8 ? 22 : 20;
+    grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    grid.style.gridTemplateRows = `repeat(${rows}, ${rowH}px)`;
+    gridH = rows * rowH + (rows - 1) * 4 + 16;
+    for (const [ab, name, bg, fg, sh] of list) {
+      const r = document.createElement("div");
+      const isSold = sold.has(ab);
+      r.className = "row " + (isSold ? "sold" : "open") + (chase.has(ab) && !isSold ? " chase" : "");
+      if (isSold && !lastSold.has(ab)) r.classList.add("pop");
+      const chip = document.createElement("div");
+      chip.className = "chip"; chip.textContent = custom ? name : (sh || ab);
+      chip.style.background = bg || "linear-gradient(180deg, #1d5fa8, #0c2f5c)";
+      chip.style.color = fg || "#fff";
+      if (custom) { chip.style.fontSize = "15px"; chip.style.maxWidth = "60%"; chip.style.overflow = "hidden"; chip.style.textOverflow = "ellipsis"; }
+      const nm = document.createElement("div");
+      nm.className = "nm"; nm.textContent = isSold ? (names[ab] || "SOLD") : "OPEN";
+      r.appendChild(chip); r.appendChild(nm);
+      grid.appendChild(r);
+    }
+  } else {
+    grid.className = "";
+    const rows = n <= 34 ? 2 : n <= 51 ? 3 : 4;
+    const cols = Math.max(1, Math.ceil(n / rows));
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+    gridH = 126;
+    for (const [ab, name, bg, fg, sh] of list) {
+      const d = document.createElement("div");
+      const who = sold.has(ab) && names[ab];
+      const xs = state.soldStyle !== "black";
+      d.className = "tile" + (xs ? " xs" : "") + (sold.has(ab) ? " sold" : "") + (chase.has(ab) ? " chase" : "") + (who ? " named" : "");
+      if (sold.has(ab) && !lastSold.has(ab)) d.classList.add("pop");
+      d.style.background = bg || "linear-gradient(180deg, #1d5fa8, #0c2f5c)";
+      const label = document.createElement("div");
+      label.className = "ab"; label.textContent = custom ? name : (sh || ab);
+      label.style.color = fg || "#fff";
+      if (custom) { label.style.fontSize = (cols > 12 ? 13 : cols > 8 ? 16 : 19) + "px"; label.style.lineHeight = "1.05"; label.style.whiteSpace = "normal"; }
+      d.appendChild(label);
+      if (who) { const w = document.createElement("div"); w.className = "who"; w.textContent = names[ab]; d.appendChild(w); }
+      if (xs && sold.has(ab)) { const x = document.createElement("div"); x.className = "x";
+        x.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 18 L82 82 M82 18 L18 82" stroke="#f2cf6b" stroke-width="9" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" style="stroke-width:5px"/></svg>';
+        d.appendChild(x); }
+      if (!custom && (!who || xs) && !String(ab).startsWith("X:")) {
+        const im = new Image();
+        im.onload = () => { label.style.display = "none"; d.classList.add("haslogo"); d.insertBefore(im, d.querySelector(".x") || d.querySelector(".who")); };
+        const pushed = LOGOS[`${state.league}/${ab}`];
+        if (pushed) im.src = pushed; else if (location.protocol === "file:") im.src = `logos/${state.league}/${ab}.png`;
+      }
+      grid.appendChild(d);
+    }
+  }
+  grid.style.height = gridH + "px";
+  // everything below the board moves down to make room
+  let tickTop = sizeHeader() + gridH;
+  const soldN = list.filter(([ab]) => sold.has(ab)).length, leftN = n - soldN;
+  // info strip: "4 x MEGAS | 3 LEFT | CHASING CASE HITS"
+  const info = document.getElementById("info");
+  info.className = state.infoOn ? "on" : "";
+  if (state.infoOn) {
+    info.style.top = tickTop + "px"; tickTop += 64;
+    document.getElementById("infoV").textContent = leftN;
+    for (const [id, txt] of [["infoL", state.infoL], ["infoR", state.infoR]]) { const el = document.getElementById(id); el.textContent = txt || ""; el.style.fontSize = "30px";
+      requestAnimationFrame(() => { let px = 30; while (el.scrollWidth > el.clientWidth && px > 16) { px--; el.style.fontSize = px + "px"; } }); }
+  }
+  // board note sits right under the board and pushes the ticker down
+  const note = document.getElementById("note"), noteOn = !!(state.noteOn && (state.note || "").trim());
+  const wasOn = note.classList.contains("on");
+  if (noteOn) {
+    const t = document.getElementById("noteText"); t.textContent = state.note.trim();
+    t.style.fontSize = "60px";
+    note.className = "on " + (state.noteColor || "gold"); if (wasOn) note.style.animation = "none";
+    note.style.top = tickTop + "px"; tickTop += 84;
+    requestAnimationFrame(() => { if (t.scrollWidth > 760) t.style.fontSize = Math.max(26, Math.floor(60 * 740 / t.scrollWidth)) + "px"; });
+  } else { note.className = ""; note.style.animation = ""; }
+  document.getElementById("ticker").style.top = tickTop + "px";
+  document.querySelector(".c1").style.top = (tickTop + 62) + "px";
+  document.querySelector(".c2").style.top = (tickTop + 62) + "px";
+  document.getElementById("wb").style.top = (tickTop + 84) + "px";
+  // bottom bar: logo + "NFL • 29 / 32 SOLD"
+  const bottom = document.getElementById("bottom");
+  bottom.className = state.bottomOn ? "on" : "";
+  const lg = custom ? "" : (state.extras || []).length ? state.league + " +" : state.league;
+  document.getElementById("bottomCt").innerHTML = `${lg ? escapeHtml(lg) + " • " : ""}<b>${soldN} / ${n}</b> SOLD`;
+  for (const c of [".c3", ".c4"]) document.querySelector(c).style.bottom = (state.bottomOn ? 90 : 14) + "px";
+  lastSold = sold;
+  const left = n - list.filter(([ab]) => sold.has(ab)).length;
+  document.getElementById("leftVal").textContent = left;
+  document.getElementById("leftLabel").textContent = (custom || (state.extras || []).length) ? "SPOTS LEFT" : "TEAMS LEFT";
+}
+
+// ---------- Hit Reel ----------
+let HITS = [];
+try { HITS = JSON.parse(localStorage.getItem("andervic_hits") || "[]"); } catch (_) {}
+let reelIdx = 0, reelTimer = null;
+function renderReel(jumpNewest) {
+  const r = document.getElementById("reel"), on = !!(hdrMode() === "reel" && HITS.length);
+  r.classList.toggle("on", on);
+  clearTimeout(reelTimer);
+  if (!on) return;
+  const H = Math.max(150, Math.min(440, parseInt(state.headerH, 10) || 440)) - 56;
+  r.style.height = H + "px";
+  const panel = r.querySelector(".panel"), ph = Math.max(130, H - 28);
+  panel.style.top = Math.round((H - ph) / 2) + "px"; panel.style.height = ph + "px";
+  const k = Math.min(1, ph / 300);   // shrink text on short headers
+  r.querySelector(".ttl").style.fontSize = Math.round(64 * k) + "px";
+  r.querySelector(".pl").style.fontSize = Math.round(44 * k) + "px";
+  if (jumpNewest) reelIdx = 0;
+  reelIdx = ((reelIdx % HITS.length) + HITS.length) % HITS.length;
+  const h = HITS[reelIdx], img = r.querySelector(".cardbox img");
+  const fill = () => {
+    img.src = h.img || ""; img.style.display = h.img ? "" : "none";
+    r.querySelector(".lg").textContent = h.league || "";
+    const pl = r.querySelector(".pl"); pl.textContent = h.player || ""; pl.style.fontSize = Math.round(44 * k) + "px";
+    requestAnimationFrame(() => { let px = Math.round(44 * k); while (pl.scrollHeight > px * 2.1 && px > 18) { px--; pl.style.fontSize = px + "px"; } });
+    r.querySelector(".tm").textContent = h.detail || "";
+    r.querySelector(".dots").innerHTML = HITS.slice(0, 10).map((_, i) => `<i class="${i === reelIdx ? "on" : ""}"></i>`).join("");
+    img.classList.remove("out");
+  };
+  if (img.getAttribute("src") && img.getAttribute("src") !== (h.img || "")) { img.classList.add("out"); setTimeout(fill, 350); } else fill();
+  if (HITS.length > 1) reelTimer = setTimeout(() => { reelIdx++; renderReel(); }, Math.max(3, +state.reelSecs || 6) * 1000);
+}
+window.addEventListener("andervic_hits", (e) => {
+  let d = e.detail;
+  if (d && typeof d.json === "string") { try { d = JSON.parse(d.json); } catch (_) { return; } }
+  if (!d || !Array.isArray(d.hits)) return;
+  const newest = d.hits[0] && (!HITS[0] || HITS[0].id !== d.hits[0].id);
+  HITS = d.hits;
+  try { localStorage.setItem("andervic_hits", JSON.stringify(HITS)); } catch (_) {}
+  renderReel(newest);
+});
+
+let tickAnim = null;
+function renderTicker() {
+  const track = document.getElementById("tickTrack");
+  const items = (state.ticker || []).filter(Boolean);
+  const html = items.map((t) => `<span class="ti">${escapeHtml(t).replace(/(@\w+)/g, "<b>$1</b>")}</span><span class="sep">◆</span>`).join("");
+  track.innerHTML = html + html + html + html;
+  if (tickAnim) tickAnim.cancel();
+  requestAnimationFrame(() => {
+    const oneSet = track.scrollWidth / 4;
+    if (!oneSet) return;
+    tickAnim = track.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-oneSet}px)` }],
+      { duration: oneSet / 70 * 1000, iterations: Infinity });
+  });
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function renderAll() {
+  renderHeader(); renderGrid(); renderTicker(); renderReel();
+  document.querySelectorAll(".corner").forEach((c) => (c.style.display = state.corners === false ? "none" : "block"));
+}
+
+// Team logos sent by Break Control (saved here so they survive an OBS restart)
+window.addEventListener("andervic_logos", (e) => {
+  let d = e.detail;
+  if (d && typeof d.json === "string") { try { d = JSON.parse(d.json); } catch (_) { return; } }
+  if (!d || typeof d !== "object") return;
+  Object.assign(LOGOS, d);
+  try { localStorage.setItem("andervic_logos", JSON.stringify(LOGOS)); } catch (_) {}
+  renderGrid();
+});
+
+// Updates from control.html arrive through OBS as this window event
+window.addEventListener("andervic_board", (e) => {
+  let d = e.detail;
+  if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } }
+  // OBS drops lists inside event data, so the control panel sends everything as one text value.
+  if (d && typeof d.json === "string") { try { d = JSON.parse(d.json); } catch (_) { return; } }
+  if (!d) return;
+  const tickerChanged = JSON.stringify(d.ticker) !== JSON.stringify(state.ticker);
+  const reelChanged = d.reelOn !== state.reelOn || d.headerMode !== state.headerMode || d.headerH !== state.headerH || d.reelSecs !== state.reelSecs;
+  state = Object.assign({}, DEFAULT_STATE, state, d);
+  save();
+  renderHeader(); renderGrid();
+  if (tickerChanged) renderTicker();
+  if (reelChanged) renderReel();
+  document.querySelectorAll(".corner").forEach((c) => (c.style.display = state.corners === false ? "none" : "block"));
+});
+
+// ---------- Welcome Back banner (same event the Chrome extension sends) ----------
+const wb = document.getElementById("wb");
+const queue = []; let busy = false;
+function initials(n) { const l = (n || "?").replace(/[^A-Za-z0-9]/g, ""); return (l.slice(0, 2) || "AV").toUpperCase(); }
+function showNext() {
+  if (busy || !queue.length) return;
+  busy = true; const g = queue.shift();
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = '<div class="badge"></div><div class="wbody"><div class="kicker">RETURNING BUYER</div><div class="headline"></div><div class="rule"></div><div class="subline"></div></div>';
+  card.querySelector(".badge").textContent = initials(g.name);
+  card.querySelector(".headline").textContent = g.headline || ("Welcome back, " + g.name);
+  card.querySelector(".subline").textContent = g.subline || "";
+  wb.appendChild(card);
+  requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("show")));
+  setTimeout(() => { card.classList.add("hide"); setTimeout(() => { card.remove(); busy = false; setTimeout(showNext, 400); }, 450); }, 7000);
+}
+window.addEventListener("andervic_welcome", (e) => {
+  let d = e.detail; if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } }
+  if (!d || !d.name || queue.some((q) => q.name === d.name)) return;
+  queue.push(d); showNext();
+});
+
+document.fonts && document.fonts.ready.then(renderAll);
+renderAll();
+
+// preview helper: overlay.html?demo=1
+if (new URLSearchParams(location.search).get("demo") === "1") {
+  state.sold = ["ATL","BAL","CHI","CLE","DAL","JAX","LV","NO","NYG","PIT","TEN","WAS"]; state.chase = ["KC","BUF"]; state.guides = true;
+  state.names = { ATL: "mike123", BAL: "cardqueen22", CHI: "slabjoe", DAL: "breakfan_88", NO: "jjpulls" };
+  renderAll();
+  setTimeout(() => window.dispatchEvent(new CustomEvent("andervic_welcome", { detail: { name: "mike123", headline: "Welcome back, mike123", subline: "Last pickup: Packers spot" } })), 300);
+}
+</script>
+</body>
+</html>
