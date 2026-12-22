@@ -46,6 +46,18 @@
   #tagline .p { color: #f7d673; text-shadow: 0 1px 0 #d9ad45, 0 2px 0 #b88a2c, 0 3px 0 #8f6a1f, 0 4px 0 #5e4512, 0 6px 6px rgba(0,0,0,.85), 0 0 14px rgba(242,207,107,.5); }
   #tagline .e { color: #5fb2ff; text-shadow: 0 1px 0 #3d8be6, 0 2px 0 #2a6ec2, 0 3px 0 #1d5396, 0 4px 0 #123967, 0 6px 6px rgba(0,0,0,.85), 0 0 14px rgba(74,163,255,.55); }
   #tagline .st { color: #f2cf6b; font-size: .8em; margin: 0 .55em; text-shadow: 0 2px 0 #8f6a1f, 0 0 8px rgba(242,207,107,.8); vertical-align: .08em; }
+  /* nameplate: a solid gold-edged plate the spinning name sits on, so nothing looks hollow behind it */
+  #plate { position: absolute; display: none; z-index: 0; pointer-events: none; }
+  #logoImg.d3 #plate { display: block; }
+  #plate .pl { position: absolute; inset: 0; clip-path: polygon(3% 0, 97% 0, 100% 50%, 97% 100%, 3% 100%, 0 50%);
+    background: linear-gradient(90deg, #7a5a1c, #f7dc8a 15%, #b8862a 32%, #fff2c4 50%, #b8862a 68%, #f7dc8a 85%, #7a5a1c); }
+  #plate .in { position: absolute; inset: 4px 3px; clip-path: polygon(3% 0, 97% 0, 100% 50%, 97% 100%, 3% 100%, 0 50%);
+    background: radial-gradient(ellipse at 50% 0%, rgba(74,163,255,.45), transparent 60%),
+      repeating-linear-gradient(115deg, rgba(74,163,255,.07) 0 10px, transparent 10px 22px),
+      linear-gradient(180deg, #1b2333 0%, #0a0e17 48%, #04060a 52%, #0d1220 100%); }
+  #plate .in::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 45%; background: linear-gradient(180deg, rgba(255,255,255,.12), transparent); }
+  #plate .glow { position: absolute; left: 8%; right: 8%; bottom: -14px; height: 22px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(74,163,255,.75), transparent 70%); filter: blur(4px); }
   #logo3d { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 50% 58%; pointer-events: none; display: none; }
   #logoImg.d3 #logo3d { display: block; }
   #logo3d .stk { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; animation: swing3d 14s linear infinite; }
@@ -334,7 +346,7 @@
 <body>
 <div id="root">
   <div id="header">
-    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div></div></div>
+    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="plate"><div class="glow"></div><div class="pl"></div><div class="in"></div></div><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div></div></div>
     <div id="hdrBlur"></div>
     <div id="hdrImg"></div>
     <div id="camFrame"></div>
@@ -474,6 +486,9 @@ function placeTagline() {
   tg.style.letterSpacing = Math.max(0, (target - natural) / letters) + "px";
   tg.style.left = (ox + 660 * sc - tg.scrollWidth / 2) + "px";
   tg.style.top = (oy + 612 * sc) + "px";
+  // plate behind the word: source picture rows 340-558, columns 30-1290
+  const pl = document.getElementById("plate");
+  Object.assign(pl.style, { left: (ox + 30 * sc) + "px", top: (oy + 340 * sc) + "px", width: (1260 * sc) + "px", height: (218 * sc) + "px" });
 }
 function renderHeader() {
   sizeHeader();
