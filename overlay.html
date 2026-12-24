@@ -371,7 +371,7 @@
   .tile.xs.sold img { opacity: .55; filter: grayscale(.35); }
   .tile.xs.sold .ab { color: rgba(255,255,255,.6) !important; }
   .tile .x { position: absolute; inset: 0; pointer-events: none; }
-  .tile .x svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 4px rgba(242,207,107,.9)); }
+  .tile .x svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 3px #ffd84a) drop-shadow(0 0 8px rgba(255,216,74,.95)) drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
   .tile.xs.sold.named img, .tile.xs.sold.named .x { bottom: 14px; height: auto; }
   .tile.xs.sold.named img { height: calc(100% - 18px); }
   .tile.xs .who { bottom: 0; left: 0; right: 0; padding: 2px 1px 3px; background: rgba(0,0,0,.82); z-index: 2; }
@@ -718,7 +718,7 @@ function renderGrid() {
       d.appendChild(label);
       if (who) { const w = document.createElement("div"); w.className = "who"; w.textContent = names[ab]; d.appendChild(w); }
       if (xs && sold.has(ab)) { const x = document.createElement("div"); x.className = "x";
-        x.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 18 L82 82 M82 18 L18 82" stroke="#f2cf6b" stroke-width="9" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" style="stroke-width:5px"/></svg>';
+        x.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M16 16 L84 84 M84 16 L16 84" stroke="#ffd84a" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" style="stroke-width:8px"/><path d="M16 16 L84 84 M84 16 L16 84" stroke="#fffbe8" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg>';
         d.appendChild(x); }
       if (!custom && (!who || xs) && !String(ab).startsWith("X:")) {
         const im = new Image();
