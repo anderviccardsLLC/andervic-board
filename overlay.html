@@ -400,7 +400,7 @@
   #bottom .ct b { font-weight: normal; color: var(--gold2); }
 
   /* ---------- hit reel (inside the header) ---------- */
-  #reel { position: absolute; left: 0; top: 0; width: 832px; display: none; overflow: hidden; }
+  #reel { position: absolute; z-index: 5; left: 0; top: 0; width: 832px; display: none; overflow: hidden; }
   #reel.on { display: block; }
   #reel .bgdim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(4,8,16,.55), rgba(2,4,8,.9)); }
   #reel .panel { position: absolute; left: 22px; right: 22px; border-radius: 16px; overflow: hidden;
@@ -418,9 +418,9 @@
   #reel .cardbox { position: absolute; top: 12px; bottom: 42px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; }
   #reel .cardbox img { height: 100%; border-radius: 8px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue), 0 0 26px rgba(74,163,255,.8); transition: opacity .35s, transform .35s; }
   #reel .cardbox img.out { opacity: 0; transform: scale(.85) rotateY(60deg); }
-  #reel .rights { position: absolute; right: 40px; top: 0; bottom: 30px; width: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #reel .rights { position: absolute; right: 32px; top: 0; bottom: 30px; width: 188px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   #reel .lg { font: 700 15px InterB, Arial, sans-serif; letter-spacing: 6px; color: var(--gold2); }
-  #reel .pl { font: 44px/0.95 Anton, Impact, sans-serif; color: #fff; text-transform: uppercase; margin: 6px 0; transform: skewX(-8deg); }
+  #reel .pl { width: 100%; font: 44px/0.95 Anton, Impact, sans-serif; color: #fff; text-transform: uppercase; margin: 6px 0; transform: skewX(-8deg); }
   #reel .tm { font: 700 15px InterB, Arial, sans-serif; letter-spacing: 3px; color: #cfd8e6; text-transform: uppercase; }
   #reel .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; display: flex; align-items: center; justify-content: center; gap: 10px;
     background: linear-gradient(90deg, #071a33, #0c2f5c 50%, #071a33); border-top: 2px solid var(--gold); font: 22px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: 3px; }
@@ -801,7 +801,7 @@ function renderReel(jumpNewest) {
     img.src = h.img || ""; img.style.display = h.img ? "" : "none";
     r.querySelector(".lg").textContent = h.league || "";
     const pl = r.querySelector(".pl"); pl.textContent = h.player || ""; pl.style.fontSize = Math.round(44 * k) + "px";
-    requestAnimationFrame(() => { let px = Math.round(44 * k); while (pl.scrollHeight > px * 2.1 && px > 18) { px--; pl.style.fontSize = px + "px"; } });
+    requestAnimationFrame(() => { let px = Math.round(44 * k); while ((pl.scrollHeight > px * 2.6 || pl.scrollWidth > pl.clientWidth) && px > 18) { px--; pl.style.fontSize = px + "px"; } });
     r.querySelector(".tm").textContent = h.detail || "";
     r.querySelector(".dots").innerHTML = HITS.slice(0, 10).map((_, i) => `<i class="${i === reelIdx ? "on" : ""}"></i>`).join("");
     img.classList.remove("out");
