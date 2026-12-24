@@ -79,6 +79,11 @@
     -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
   #stage .spot { position: absolute; left: 50%; top: -10%; width: 70%; height: 95%; transform: translateX(-50%);
     background: radial-gradient(ellipse at 50% 0%, rgba(190,225,255,.55), rgba(74,163,255,.15) 45%, transparent 70%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+  #stage .emblem { position: absolute; left: 50%; top: 2%; height: 64%; aspect-ratio: 464 / 214; transform: translateX(-50%);
+    background: url(emblem.png) center top / contain no-repeat; filter: drop-shadow(0 0 18px rgba(74,163,255,.7)); }
+  #stage .emblem::before { content: ""; position: absolute; inset: -12% -8% 10%; z-index: -1; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 45%, rgba(74,163,255,.55), transparent 65%); animation: emGlow 4s ease-in-out infinite; }
+  @keyframes emGlow { 50% { opacity: .55; } }
   #stage .floor { position: absolute; left: -20%; right: -20%; bottom: -8%; height: 46%;
     background: radial-gradient(ellipse at 50% 30%, rgba(29,95,168,.45), transparent 60%), linear-gradient(180deg, #071226, #02050b); }
   #stage .ring { position: absolute; left: 50%; bottom: 7%; width: 74%; height: 30%; transform: translateX(-50%); border-radius: 50%;
@@ -429,7 +434,7 @@
 <body>
 <div id="root">
   <div id="header">
-    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div><div id="stage"><div class="room"><div class="wall l"></div><div class="wall r"></div></div><div class="back"></div><div class="ceil"></div><div class="spot"></div><div class="floor"></div><div class="ring"></div><div class="shadow"></div><div class="hero"><div class="spin"></div></div></div></div></div>
+    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div><div id="stage"><div class="room"><div class="wall l"></div><div class="wall r"></div></div><div class="back"></div><div class="ceil"></div><div class="spot"></div><div class="emblem"></div><div class="floor"></div><div class="ring"></div><div class="shadow"></div><div class="hero"><div class="spin"></div></div></div></div></div>
     <div id="hdrBlur"></div>
     <div id="hdrImg"></div>
     <div id="camFrame"></div>
