@@ -866,10 +866,58 @@ window.addEventListener("andervic_logos", (e) => {
   let d = e.detail;
   if (d && typeof d.json === "string") { try { d = JSON.parse(d.json); } catch (_) { return; } }
   if (!d || typeof d !== "object") return;
-  Object.assign(LOGOS, d);
-  try { localStorage.setItem("andervic_logos", JSON.stringify(LOGOS)); } catch (_) {}
-  renderGrid();
+  // trim empty space around each logo so every team fills its tile the same amount
+  const jobs = Object.entries(d).map(([k, url]) => {
+    if (TRIMMED[url]) return Promise.resolve([k, TRIMMED[url]]);
+    return trimLogo(url).then((t) => { TRIMMED[url] = t; return [k, t]; });
+  });
+  Promise.all(jobs).then((pairs) => {
+    let changed = false;
+    for (const [k, t] of pairs) if (LOGOS[k] !== t) { LOGOS[k] = t; changed = true; }
+    if (!changed) return;
+    try { localStorage.setItem("andervic_logos", JSON.stringify(LOGOS)); } catch (_) {}
+    renderGrid();
+  });
 });
+const TRIMMED = {};
+function trimLogo(url) {
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        const g = cv.getContext("2d"); g.drawImage(im, 0, 0); const px = g.getImageData(0, 0, w, h).data;
+        const at = (x, y) => (y * w + x) * 4;
+        // background: see-through, or white if the corners are white
+        const cs = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+        const whiteBg = cs.every((i) => px[i + 3] > 200 && px[i] > 235 && px[i + 1] > 235 && px[i + 2] > 235);
+        if (whiteBg) {   // clear the white backdrop that touches the edges (white inside the logo stays)
+          const seen = new Uint8Array(w * h), q = [];
+          const isW = (p) => px[p * 4] > 228 && px[p * 4 + 1] > 228 && px[p * 4 + 2] > 228;
+          for (let x = 0; x < w; x++) { q.push(x, (h - 1) * w + x); } for (let y = 0; y < h; y++) { q.push(y * w, y * w + w - 1); }
+          while (q.length) { const p = q.pop(); if (seen[p] || !isW(p)) continue; seen[p] = 1; px[p * 4 + 3] = 0;
+            const x = p % w, y = (p / w) | 0; if (x > 0) q.push(p - 1); if (x < w - 1) q.push(p + 1); if (y > 0) q.push(p - w); if (y < h - 1) q.push(p + w); }
+          g.putImageData(new ImageData(px, w, h), 0, 0);
+        }
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = at(x, y), a = px[i + 3];
+          const ink = px[i + 3] > 24;
+          if (ink) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0) return res(url);
+        const bw = x1 - x0 + 1, bh = y1 - y0 + 1, pad = Math.round(Math.max(bw, bh) * 0.04), S = Math.max(bw, bh) + pad * 2;
+        const out = document.createElement("canvas"); out.width = S; out.height = S;
+        out.getContext("2d").drawImage(cv, x0, y0, bw, bh, (S - bw) / 2, (S - bh) / 2, bw, bh);
+        res(out.toDataURL("image/png"));
+      } catch (_) { res(url); }
+    };
+    im.onerror = () => res(url);
+    im.src = url;
+  });
+}
+// tidy the logos saved from last time too
+if (Object.keys(LOGOS).length) window.dispatchEvent(new CustomEvent("andervic_logos", { detail: Object.assign({}, LOGOS) }));
 
 // Updates from control.html arrive through OBS as this window event
 window.addEventListener("andervic_board", (e) => {
