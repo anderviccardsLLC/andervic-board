@@ -63,7 +63,21 @@
   #stage { position: absolute; inset: 0; overflow: hidden; display: none; background: #03060d; }
   #logoImg.stage { background: none !important; }
   #logoImg.stage #stage { display: block; }
-  #logoImg.stage #logoVid, #logoImg.stage #logo3d, #logoImg.stage #logoFx { display: none !important; }
+  #logoImg.stage #logoVid, #logoImg.stage #logoFx { display: none !important; }
+  /* stage uses your real ANDERVICARDS lettering (the classic 3D letters) standing on the ring */
+  #logoImg.stage #stage .hero { display: none; }
+  #logo3d, #logo3dRefl { z-index: 2; }
+  #logoImg.stage #tagline { z-index: 3; }
+  #logo3dRefl { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 50% 58%; pointer-events: none; display: none; opacity: .5; }
+  #logoImg.stage.d3 #logo3dRefl { display: block; }
+  /* sweeping spotlights from the stadium lights */
+  #stage .beam { position: absolute; top: 6%; width: 150px; height: 115%; margin-left: -75px; transform-origin: 50% 0; mix-blend-mode: screen; pointer-events: none;
+    background: linear-gradient(180deg, rgba(210,235,255,.55), rgba(120,190,255,.2) 45%, rgba(74,163,255,0) 85%);
+    clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(3px); }
+  #stage .beam.l { left: 7%; animation: beamL 9s ease-in-out infinite; }
+  #stage .beam.r { left: 93%; animation: beamR 9s ease-in-out infinite; }
+  @keyframes beamL { 0%,100% { transform: rotate(-38deg); } 50% { transform: rotate(-8deg); } }
+  @keyframes beamR { 0%,100% { transform: rotate(38deg); } 50% { transform: rotate(8deg); } }
   #stage .room { position: absolute; inset: 0; perspective: 700px; perspective-origin: 50% 40%; }
   #stage .wall { position: absolute; top: -10%; height: 120%; width: 60%;
     background:
@@ -440,7 +454,7 @@
 <body>
 <div id="root">
   <div id="header">
-    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div><div id="stage"><div class="room"><div class="wall l"></div><div class="wall r"></div></div><div class="back"></div><div class="ceil"></div><div class="spot"></div><div class="emblem"></div><div class="floor"></div><div class="ring"></div><div class="shadow"></div><div class="hero"><div class="spin"></div></div></div></div></div>
+    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="logo3dRefl"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div><div id="stage"><div class="room"><div class="wall l"></div><div class="wall r"></div></div><div class="back"></div><div class="ceil"></div><div class="spot"></div><div class="beam l"></div><div class="beam r"></div><div class="emblem"></div><div class="floor"></div><div class="ring"></div><div class="shadow"></div><div class="hero"><div class="spin"></div></div></div></div></div>
     <div id="hdrBlur"></div>
     <div id="hdrImg"></div>
     <div id="camFrame"></div>
@@ -516,6 +530,8 @@ function save() { try { localStorage.setItem("andervic_layout", JSON.stringify(s
   back.style.transform = `rotateY(180deg) translateZ(${N * 1.6 + 0.5}px)`;
   stk.appendChild(back);
 
+  // floor reflection: an exact copy of the letters, flipped under them
+  const rs = document.querySelector("#logo3dRefl .stk"); rs.innerHTML = stk.innerHTML;
   const t = new Image();
   t.onload = () => { document.getElementById("logoImg").classList.add("d3"); placeTagline(); };
   t.src = "logo_text.png";
@@ -580,6 +596,11 @@ function placeTagline() {
   tg.style.letterSpacing = Math.max(0, (target - natural) / letters) + "px";
   tg.style.left = (ox + 660 * sc - tg.scrollWidth / 2) + "px";
   tg.style.top = (oy + 612 * sc) + "px";
+  // mirror the reflection about the bottom of the letters (picture row 546) and fade it out downward
+  const rf = document.getElementById("logo3dRefl"), lb2 = oy + 546 * sc;
+  rf.style.transformOrigin = `50% ${lb2}px`; rf.style.transform = "scaleY(-1)";
+  const m = `linear-gradient(180deg, transparent ${lb2 - 90 * sc}px, rgba(0,0,0,.85) ${lb2}px)`;
+  rf.style.webkitMaskImage = m; rf.style.maskImage = m;
 
 }
 
