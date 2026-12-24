@@ -58,6 +58,50 @@
   #plate .in::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 45%; background: linear-gradient(180deg, rgba(255,255,255,.12), transparent); }
   #plate .glow { position: absolute; left: 8%; right: 8%; bottom: -14px; height: 22px; border-radius: 50%;
     background: radial-gradient(ellipse, rgba(74,163,255,.75), transparent 70%); filter: blur(4px); }
+
+  /* ===== STAGE logo: 3D letters on a lit stage (default look of "My logo") ===== */
+  #stage { position: absolute; inset: 0; overflow: hidden; display: none; background: #03060d; }
+  #logoImg.stage { background: none !important; }
+  #logoImg.stage #stage { display: block; }
+  #logoImg.stage #logoVid, #logoImg.stage #logo3d, #logoImg.stage #logoFx { display: none !important; }
+  #stage .room { position: absolute; inset: 0; perspective: 700px; perspective-origin: 50% 40%; }
+  #stage .wall { position: absolute; top: -10%; height: 120%; width: 60%;
+    background:
+      repeating-linear-gradient(90deg, rgba(120,190,255,.0) 0 22px, rgba(140,205,255,.9) 22px 26px, rgba(74,163,255,.25) 26px 30px, rgba(0,0,0,0) 30px 52px),
+      linear-gradient(180deg, #0a1a33, #050b16 70%, #02050b); }
+  #stage .wall.l { left: -14%; transform-origin: left center; transform: rotateY(62deg); }
+  #stage .wall.r { right: -14%; transform-origin: right center; transform: rotateY(-62deg); }
+  #stage .back { position: absolute; left: 18%; right: 18%; top: 4%; height: 64%;
+    background: radial-gradient(ellipse at 50% 30%, rgba(74,163,255,.55), rgba(29,95,168,.25) 40%, transparent 72%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 2px, transparent 2px 40px), linear-gradient(180deg, #0b1d3a, #050c19); }
+  #stage .ceil { position: absolute; left: 0; right: 0; top: 0; height: 10%;
+    background: repeating-linear-gradient(90deg, rgba(200,230,255,.95) 0 16px, transparent 16px 30px); opacity: .55; filter: blur(.5px);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+  #stage .spot { position: absolute; left: 50%; top: -10%; width: 70%; height: 95%; transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 0%, rgba(190,225,255,.55), rgba(74,163,255,.15) 45%, transparent 70%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+  #stage .floor { position: absolute; left: -20%; right: -20%; bottom: -8%; height: 46%;
+    background: radial-gradient(ellipse at 50% 30%, rgba(29,95,168,.45), transparent 60%), linear-gradient(180deg, #071226, #02050b); }
+  #stage .ring { position: absolute; left: 50%; bottom: 7%; width: 74%; height: 30%; transform: translateX(-50%); border-radius: 50%;
+    border: 5px solid #f2cf6b; box-shadow: 0 0 14px 3px rgba(242,207,107,.9), inset 0 0 14px 3px rgba(242,207,107,.7), 0 0 50px 12px rgba(74,163,255,.55);
+    animation: ringPulse 3.5s ease-in-out infinite; }
+  #stage .ring::after { content: ""; position: absolute; inset: 10px 6%; border-radius: 50%; border: 2px solid rgba(124,192,255,.85); box-shadow: 0 0 12px rgba(124,192,255,.8); }
+  @keyframes ringPulse { 50% { box-shadow: 0 0 20px 5px rgba(255,236,170,1), inset 0 0 18px 4px rgba(242,207,107,.9), 0 0 64px 18px rgba(74,163,255,.7); } }
+  #stage .hero { position: absolute; left: 0; right: 0; top: 7%; bottom: 20%; perspective: 1400px; perspective-origin: 50% 50%; transform: rotate(-3deg); }
+  #stage .spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: stageSpin 14s linear infinite; }
+  @keyframes stageSpin { from { transform: rotateX(6deg) rotateY(0deg); } to { transform: rotateX(6deg) rotateY(360deg); } }
+  #stage .ly { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: Anton, Impact, sans-serif; line-height: .86; text-transform: uppercase; letter-spacing: 1px; }
+  #stage .ly .a { font-size: var(--fa, 118px); }
+  #stage .ly .b { font-size: var(--fb, 112px); }
+  #stage .face { backface-visibility: hidden; }
+  #stage .face .a { color: #ffffff; text-shadow: 0 0 2px #fff; }
+  #stage .face .b { color: #4aa3ff; }
+  #stage .ly.face { animation: stageGlint 7s linear -0.5s infinite; }
+  @keyframes stageGlint { 0%, 14%, 100% { filter: drop-shadow(0 0 10px rgba(74,163,255,.55)); }
+    7% { filter: sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.7) drop-shadow(0 0 16px rgba(242,207,107,1)); } }
+  #stage .shadow { position: absolute; left: 50%; bottom: 13%; width: 52%; height: 9%; transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,0,0,.75), transparent 70%); }
+  #logoImg.stage #tagline { top: auto !important; bottom: 3%; left: 50% !important; transform: translateX(-50%); }
   #logo3d { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 50% 58%; pointer-events: none; display: none; }
   #logoImg.d3 #logo3d { display: block; }
   #logo3d .stk { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; animation: swing3d 14s linear infinite; }
@@ -385,7 +429,7 @@
 <body>
 <div id="root">
   <div id="header">
-    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div></div></div>
+    <div id="hdrDefault"><div id="logoImg"><video id="logoVid" src="logo.webm" autoplay muted loop playsinline></video><div id="logo3d"><div class="stk"></div></div><div id="tagline"><span class="c">COLLECT</span><span class="st">★</span><span class="p">PROTECT</span><span class="st">★</span><span class="e">ELEVATE</span></div><div id="logoFx"></div><div id="stage"><div class="room"><div class="wall l"></div><div class="wall r"></div></div><div class="back"></div><div class="ceil"></div><div class="spot"></div><div class="floor"></div><div class="ring"></div><div class="shadow"></div><div class="hero"><div class="spin"></div></div></div></div></div>
     <div id="hdrBlur"></div>
     <div id="hdrImg"></div>
     <div id="camFrame"></div>
@@ -527,6 +571,27 @@ function placeTagline() {
   tg.style.top = (oy + 612 * sc) + "px";
 
 }
+
+// ---------- STAGE logo: build the 3D letters (stacked layers = thick sides) ----------
+(function () {
+  const spin = document.querySelector("#stage .spin"), N = 18, step = 1.8;
+  const mk = (cls, tf, ca, cb) => { const d = document.createElement("div"); d.className = "ly " + cls; d.style.transform = tf;
+    d.innerHTML = `<div class="a" style="color:${ca}">ANDERVIC</div><div class="b" style="color:${cb}">CARDS</div>`; return d; };
+  for (let k = N; k >= 1; k--) {
+    const t = k / N;
+    const ca = `rgb(${Math.round(70 - 40 * t)},${Math.round(130 - 80 * t)},${Math.round(220 - 120 * t)})`;   // blue sides under white
+    const cb = `rgb(${Math.round(150 - 90 * t)},${Math.round(110 - 70 * t)},${Math.round(30 - 15 * t)})`;    // gold sides under blue
+    spin.appendChild(mk("side", `translateZ(${-k * step}px)`, ca, cb));
+  }
+  const face = mk("face", "translateZ(0)", "#fff", "#4aa3ff"); spin.appendChild(face);
+  const back = mk("face", `rotateY(180deg) translateZ(${N * step + 0.5}px)`, "#fff", "#4aa3ff"); spin.appendChild(back);
+})();
+function placeStage() {
+  const lb = document.getElementById("logoImg"), st = document.getElementById("stage"); if (!st) return;
+  const h = lb.clientHeight || 384, w = lb.clientWidth || 832, k = Math.min(w / 832, h / 384);
+  st.style.setProperty("--fa", Math.round(118 * k) + "px"); st.style.setProperty("--fb", Math.round(112 * k) + "px");
+  st.querySelectorAll(".ly").forEach((l) => { l.style.setProperty("--fa", Math.round(118 * k) + "px"); l.style.setProperty("--fb", Math.round(112 * k) + "px"); });
+}
 function renderHeader() {
   sizeHeader();
   const mode = hdrMode(), art = mode === "art" && state.bg;
@@ -537,8 +602,8 @@ function renderHeader() {
   document.getElementById("header").classList.toggle("cam", mode === "cam");
   document.getElementById("camFrame").style.height = (Math.max(150, Math.min(440, parseInt(state.headerH, 10) || 440)) - 56) + "px";
   const lb = document.getElementById("logoImg"), hv = lb.classList.contains("hasvid");
-  const d3 = lb.classList.contains("d3"); placeTagline(); setTimeout(placeTagline, 500);
-  lb.className = (state.logoMode === "side" ? "side" : "full") + (hv ? " hasvid" : "") + (d3 ? " d3" : "");
+  const d3 = lb.classList.contains("d3"); setTimeout(placeStage, 450); placeTagline(); setTimeout(placeTagline, 500);
+  lb.className = (state.logoMode === "side" ? "side" : "full") + (hv ? " hasvid" : "") + (d3 ? " d3" : "") + (state.logoStyle === "classic" ? "" : " stage");
   document.getElementById("camGuide").style.display = state.guides ? "flex" : "none";
   document.getElementById("tag").textContent = state.tag || "BREAK";
   const t = document.getElementById("title");
