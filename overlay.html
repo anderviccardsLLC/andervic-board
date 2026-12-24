@@ -449,6 +449,21 @@
   .rule { height: 3px; width: 70px; background: var(--gold); margin: 6px 0 8px; border-radius: 2px; }
   .subline { font: 700 21px InterB, Arial, sans-serif; color: var(--cream); }
   .subline:empty { display: none; }
+
+  /* ===== PHONE SAFE AREA: Whatnot crops about 78px off each side on most phones, so everything important stays inside ===== */
+  #bar { padding: 0 78px !important; }
+  #grid, #grid.list, #grid:not(.list) { padding-left: 78px !important; padding-right: 78px !important; }
+  #info { padding: 0 78px; }
+  #bottom { padding: 0 94px !important; }
+  #tickBadge { padding-left: 88px !important; }
+  #tickTrack { left: 228px !important; }
+  #logoImg.full { left: 78px !important; width: 676px !important; }
+  #reel .panel { left: 78px !important; right: 78px !important; }
+  #soldPop { width: 676px !important; margin-left: -338px !important; }
+  #soldPop .team { width: 104px !important; height: 104px !important; }
+  #soldPop .k { font-size: 66px !important; }
+  #soldPop .who { font-size: 30px !important; }
+  #camFrame { left: 78px !important; width: 676px !important; }
 </style>
 </head>
 <body>
@@ -641,6 +656,9 @@ function renderHeader() {
   const t = document.getElementById("title");
   if (t.textContent !== (state.title || "")) { t.classList.remove("in"); void t.offsetWidth; t.classList.add("in"); }
   t.textContent = state.title || "";
+  // shrink a long title so it fits between the BREAK tag and the Teams Left box
+  t.style.fontSize = ""; requestAnimationFrame(() => { const box = t.parentElement; let px = parseFloat(getComputedStyle(t).fontSize) || 30;
+    while (t.scrollWidth > box.clientWidth - 24 && px > 16) { px -= 1; t.style.fontSize = px + "px"; } });
   shrinkToFit(t, 30, 16);
 }
 
@@ -680,11 +698,12 @@ function renderGrid() {
     }
   } else {
     grid.className = "";
-    const rows = n <= 34 ? 2 : n <= 51 ? 3 : 4;
+    // phones crop the sides of the stream, so tiles stay inside the safe middle: 3 rows (4 for big boards)
+    const rows = n <= 16 ? 2 : n <= 45 ? 3 : 4;
     const cols = Math.max(1, Math.ceil(n / rows));
     grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
     grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
-    gridH = 126;
+    gridH = rows * 46 + (rows - 1) * 6 + 16;
     for (const [ab, name, bg, fg, sh] of list) {
       const d = document.createElement("div");
       const who = sold.has(ab) && names[ab];
@@ -731,7 +750,7 @@ function renderGrid() {
     t.style.fontSize = "60px";
     note.className = "on " + (state.noteColor || "gold"); if (wasOn) note.style.animation = "none";
     note.style.top = tickTop + "px"; tickTop += 84;
-    requestAnimationFrame(() => { if (t.scrollWidth > 760) t.style.fontSize = Math.max(26, Math.floor(60 * 740 / t.scrollWidth)) + "px"; });
+    requestAnimationFrame(() => { if (t.scrollWidth > 640) t.style.fontSize = Math.max(24, Math.floor(60 * 620 / t.scrollWidth)) + "px"; });
   } else { note.className = ""; note.style.animation = ""; }
   document.getElementById("ticker").style.top = tickTop + "px";
   document.querySelector(".c1").style.top = (tickTop + 62) + "px";
