@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andervic wheel control</title>
+<style>
+  @font-face { font-family: Anton; src: url(fonts/anton.woff2); }
+  * { box-sizing: border-box; } body { margin: 0; background: #0a0d14; color: #f3ead8; font: 16px/1.45 Arial, sans-serif; }
+  main { max-width: 860px; margin: auto; padding: 20px 16px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  h1 { grid-column: 1/-1; margin: 0; font: 34px/1 Anton, Impact, sans-serif; color: #fff; letter-spacing: 1px; } h1 span { color: #4aa3ff; }
+  label { display: block; margin: 14px 0 5px; font-weight: 700; } input:not([type=checkbox]), textarea { width: 100%; padding: 10px; font: inherit; color: #fff; background: #151b28; border: 1px solid #51607c; border-radius: 8px; }
+  textarea { height: 130px; resize: vertical; } .row { display: flex; gap: 10px; margin-top: 14px; }
+  button { flex: 1; padding: 13px 10px; font: 700 16px Arial, sans-serif; border: 1px solid #51607c; border-radius: 8px; background: #1b2436; color: #fff; cursor: pointer; }
+  button.go { background: #f2cf6b; border-color: #f2cf6b; color: #111; } button:disabled { opacity: .45; cursor: default; } :focus-visible { outline: 3px solid #4aa3ff; outline-offset: 2px; }
+  #status { margin-top: 14px; padding: 10px; border-radius: 8px; background: #151b28; } #status.ok { background: #123d2a; } #status.bad { background: #5a1f1f; }
+  details { margin-top: 18px; } summary { cursor: pointer; font-weight: 700; } .ck { font-weight: 400; } #pv { position: relative; width: 280px; height: 330px; margin: auto; overflow: hidden; }
+  #pvRoot { position: absolute; left: 0; top: 0; width: 832px; height: 980px; transform: scale(.3365); transform-origin: 0 0; }
+</style></head><body><main>
+  <h1>ANDERVIC <span>WHEEL</span></h1>
+  <section>
+    <label for="title">Card</label><input id="title" placeholder="Wolverine / Magneto dual auto" maxlength="60">
+    <label for="names">Buyers, one per line</label><textarea id="names" placeholder="buyer1&#10;buyer2"></textarea>
+    <div class="row"><button id="show">Show wheel</button><button id="spin" class="go">Spin</button><button id="hide">Hide</button></div>
+    <div id="status" role="status">Not connected to OBS. Spins only show in the preview.</div>
+    <details id="conn" open><summary>OBS connection</summary>
+      <p>In OBS: Tools, WebSocket Server Settings, turn on the server, then Show Connect Info for the password.</p>
+      <label for="port">Port</label><input id="port" value="4455" inputmode="numeric">
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="off">
+      <label class="ck"><input type="checkbox" id="rem"> Remember the password on this computer</label>
+      <div class="row"><button id="connect">Connect</button></div>
+    </details>
+  </section>
+  <section><label>Preview</label><div id="pv"><div id="pvRoot"></div></div></section>
+</main>
+<script src="wheel.js"></script>
+<script>
+const $ = (i) => document.getElementById(i), pv = AndervicWheel($("pvRoot"), () => ({ top: 20, height: 900 }));
+let ws = null, ready = false, busy = false, req = 0; const waiting = new Map();
+const status = (t, c) => { $("status").textContent = t; $("status").className = c || ""; };
+const mem = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} } };
+if (mem.get("aw_port")) $("port").value = mem.get("aw_port");
+if (mem.get("aw_pw") !== null) { $("pw").value = mem.get("aw_pw"); $("rem").checked = true; }
+
+async function b64sha(s) { const b = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); return btoa(String.fromCharCode(...b)); }
+function connect() {
+  if (ws) { ws.onclose = null; ws.close(); } ready = false; status("Connecting to OBS...");
+  try { ws = new WebSocket("ws://127.0.0.1:" + (parseInt($("port").value, 10) || 4455)); } catch (_) { return status("Could not open a connection to OBS.", "bad"); }
+  ws.onmessage = async (e) => {
+    const m = JSON.parse(e.data);
+    if (m.op === 0) { const d = { rpcVersion: 1, eventSubscriptions: 0 }, a = m.d.authentication;
+      if (a) d.authentication = await b64sha(await b64sha($("pw").value + a.salt) + a.challenge);
+      ws.send(JSON.stringify({ op: 1, d })); }
+    if (m.op === 2) { ready = true; status("Connected to OBS.", "ok"); $("conn").open = false; mem.set("aw_port", $("port").value); mem.set("aw_pw", $("rem").checked ? $("pw").value : null); }
+    if (m.op === 7) { const f = waiting.get(m.d.requestId); waiting.delete(m.d.requestId); if (f) f(m.d.requestStatus); }
+  };
+  ws.onclose = (e) => { ready = false; waiting.forEach((f) => f({ result: false })); waiting.clear(); $("conn").open = true;
+    status(e.code === 4009 ? "Wrong OBS password." : "Not connected to OBS. Check that OBS is open and its WebSocket server is on.", "bad"); };
+}
+function toObs(d) {
+  if (!ready) return Promise.resolve(null);
+  return new Promise((res) => { const id = "w" + ++req; waiting.set(id, (s) => res(!!s.result)); setTimeout(() => { if (waiting.delete(id)) res(false); }, 3000);
+    ws.send(JSON.stringify({ op: 6, d: { requestType: "CallVendorRequest", requestId: id, requestData: { vendorName: "obs-browser", requestType: "emit_event", requestData: { event_name: "andervic_wheel", event_data: { json: JSON.stringify(d) } } } } })); });
+}
+// fair pick: every name has exactly the same chance
+function pick(n) { const lim = Math.floor(4294967296 / n) * n, a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % n; }
+const list = () => $("names").value.split("\n").map((s) => s.trim()).filter(Boolean);
+async function send(action) {
+  if (busy) return; const names = list();
+  if (action !== "hide" && names.length < 2) return status("Add at least two buyers, one per line.", "bad");
+  const d = { action, id: Date.now() + "-" + ++req, title: $("title").value.trim(), names };
+  if (action === "spin") { d.winner = pick(names.length); d.offset = pick(1000) / 1000; busy = true; ["show", "spin", "hide"].forEach((b) => ($(b).disabled = true)); }
+  const sent = await toObs(d); pv(d);
+  const where = sent ? "" : sent === null ? " (preview only, OBS not connected)" : " (OBS did not accept it, preview only)", c = sent ? "ok" : "bad";
+  if (action !== "spin") return status((action === "show" ? "Wheel is showing" : "Wheel hidden") + where + ".", c);
+  status("Spinning" + where + "...", c);
+  setTimeout(() => { busy = false; ["show", "spin", "hide"].forEach((b) => ($(b).disabled = false)); status("Winner: " + names[d.winner] + where, c); }, AndervicWheel.SPIN_MS + 200);
+}
+["show", "spin", "hide"].forEach((b) => ($(b).onclick = () => send(b))); $("connect").onclick = connect;
+if ($("rem").checked) connect();
+</script></body></html>
